@@ -4,6 +4,7 @@ import { useLocation, useNavigationType } from "react-router";
 
 // components
 import Navbar from "./Navbar.component";
+import DesktopCommandPalette from "./DesktopCommandPalette.component";
 
 // hooks
 import { useTheme } from "../hooks";
@@ -46,6 +47,8 @@ const Layout: FC<IProps> = ({ user, onLogout, children }) => {
       </div>
       {/* The mobile dock stays on every page; settings skips the top bar. */}
       <Navbar user={user} onLogout={onLogout} dockOnly={standaloneSettings} />
+      {/* Desktop only: ⌘K palette to reach any page. */}
+      <DesktopCommandPalette />
 
       <div className="flex w-full min-w-0 flex-1 flex-col">
         <div

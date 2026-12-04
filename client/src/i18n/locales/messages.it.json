@@ -278,5 +278,11 @@
   "Crea": "Crea",
   "{{count}} sottocategorie": "{{count}} sottocategorie",
   "{{count}} sottocategorie_one": "{{count}} sottocategoria",
-  "{{count}} sottocategorie_other": "{{count}} sottocategorie"
+  "{{count}} sottocategorie_other": "{{count}} sottocategorie",
+  "Pagine": "Pagine",
+  "Ricerca rapida": "Ricerca rapida",
+  "Cerca una pagina…": "Cerca una pagina…",
+  "per spostarti": "per spostarti",
+  "per aprire": "per aprire",
+  "per aprire o chiudere": "per aprire o chiudere"
 }

@@ -1,0 +1,451 @@
+/* ==========================================================================
+   Liquid Glass — desktop look (≥ 768px only), as in Alice & Kevin.
+   - the app's own flat background
+   - the app colour (--lg-tint) as the only accent
+   - floating glass panels with a bright top edge and a soft sheen
+   - "lens" highlights (a raised capsule) for selected things
+   - ⌘K palette (DesktopCommandPalette) and its sidebar trigger
+   Phones never match these media queries: the mobile UI is untouched.
+   ========================================================================== */
+
+@media (min-width: 768px) {
+  /* ---------- Tokens ---------- */
+  :root,
+  [data-theme="light"] {
+    --lq-shine: rgb(255 255 255 / 95%);
+    --lq-sheen: linear-gradient(140deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 0%) 42%);
+    --lq-lens: rgb(255 255 255 / 96%);
+    --lq-lens-shadow:
+      inset 0 1px 0 #fff, 0 0 0 0.5px color-mix(in srgb, var(--lg-tint) 18%, transparent),
+      0 1px 2px rgb(0 0 0 / 7%), 0 8px 20px -10px rgb(0 0 0 / 22%);
+    --lq-accent: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--lg-tint) 80%, #fff) 0%,
+      var(--lg-tint-strong) 100%
+    );
+    --lq-accent-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(0 0 0 / 12%),
+      0 10px 22px -10px color-mix(in srgb, var(--lg-tint) 80%, transparent);
+    --at-surface: rgb(255 255 255 / 66%);
+    --at-surface-strong: rgb(255 255 255 / 86%);
+    --at-surface-edge: color-mix(in srgb, var(--lg-tint) 14%, transparent);
+    --at-row-hover: rgb(255 255 255 / 72%);
+    --at-hair: rgb(0 0 0 / 7%);
+    --at-shadow:
+      inset 0 1px 0 var(--lq-shine), 0 0 0 0.5px var(--at-surface-edge), 0 1px 2px rgb(0 0 0 / 4%),
+      0 28px 56px -24px rgb(0 0 0 / 16%);
+  }
+  [data-theme="dark"] {
+    --lq-shine: rgb(255 255 255 / 16%);
+    --lq-sheen: linear-gradient(140deg, rgb(255 255 255 / 7%) 0%, rgb(255 255 255 / 0%) 42%);
+    --lq-lens: rgb(255 255 255 / 11%);
+    --lq-lens-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 18%), 0 0 0 0.5px rgb(255 255 255 / 8%),
+      0 8px 20px -10px rgb(0 0 0 / 60%);
+    --lq-accent-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 35%), inset 0 -1px 0 rgb(0 0 0 / 18%),
+      0 10px 22px -10px rgb(0 0 0 / 70%);
+    --at-surface: rgb(255 255 255 / 5%);
+    --at-surface-strong: color-mix(in srgb, var(--lg-bg) 80%, rgb(255 255 255 / 20%));
+    --at-surface-edge: rgb(255 255 255 / 9%);
+    --at-row-hover: rgb(255 255 255 / 6%);
+    --at-hair: rgb(255 255 255 / 7%);
+    --at-shadow:
+      inset 0 1px 0 var(--lq-shine), 0 0 0 0.5px var(--at-surface-edge),
+      0 28px 56px -24px rgb(0 0 0 / 65%);
+  }
+
+  /* ---------- Background: the app's own flat canvas ---------- */
+  html .app-layout {
+    background: var(--lg-bg) !important;
+  }
+  html .app-layout > .lg-wallpaper {
+    display: none;
+  }
+
+  /* ---------- Sidebar: a floating glass panel ---------- */
+  html .lg-sidebar {
+    border: 0;
+    border-radius: 30px;
+    background-color: var(--at-surface);
+    background-image: var(--lq-sheen);
+    box-shadow: var(--at-shadow);
+    -webkit-backdrop-filter: blur(30px) saturate(190%);
+    backdrop-filter: blur(30px) saturate(190%);
+  }
+  html .lg-sidebar__heading {
+    color: var(--lg-label-2);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  html .lg-sidebar__item {
+    min-height: 38px;
+    border-radius: 14px;
+    color: var(--lg-label);
+    font-weight: 500;
+  }
+  html .lg-sidebar__icon {
+    color: var(--lg-label-2);
+  }
+  html .lg-sidebar__item:hover:not(.active) {
+    background: var(--at-row-hover);
+  }
+  html .lg-sidebar__item.active {
+    background: var(--lq-lens);
+    box-shadow: var(--lq-lens-shadow);
+    color: var(--lg-label);
+    font-weight: 600;
+  }
+  html .lg-sidebar__item.active .lg-sidebar__icon {
+    color: var(--lg-tint);
+  }
+
+  /* ---------- Sidebar search (opens the ⌘K palette) ---------- */
+  .lg-sidebar__search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 38px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--at-surface);
+    box-shadow: var(--at-shadow);
+    color: var(--lg-label-2);
+    font: 500 13.5px var(--lg-font);
+    cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+  .lg-sidebar__search:hover {
+    background: var(--lq-lens);
+    color: var(--lg-label);
+  }
+  .lg-sidebar__search:focus-visible {
+    outline: 2px solid var(--lg-tint);
+    outline-offset: 2px;
+  }
+  .lg-sidebar__search-icon {
+    width: 17px;
+    height: 17px;
+    flex: none;
+  }
+  .lg-sidebar__search-label {
+    flex: 1;
+    text-align: left;
+  }
+  .lg-sidebar__search-kbd {
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: var(--lq-lens);
+    box-shadow: var(--lq-lens-shadow);
+    color: var(--lg-label-3);
+    font: 500 11px var(--lg-font);
+  }
+
+  /* ---------- Page title: large, bold, leading-aligned ---------- */
+  html .lg-header:not(.record-header) .ui-page-heading {
+    margin: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    text-align: left !important;
+  }
+  html .lg-header:not(.record-header) .ui-page-heading > .ui-page-title {
+    padding-block: 4px !important;
+    font-size: 38px !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em;
+    text-align: left !important;
+  }
+  html .lg-header:not(.record-header) .lg-header__inner > :first-child > div {
+    justify-content: flex-start !important;
+  }
+
+  /* ---------- Search: a floating glass capsule ---------- */
+  html .lg-header .lg-field[data-variant="search"] {
+    --field-bg: var(--at-surface-strong);
+  }
+  html .lg-header .lg-field[data-variant="search"] .lg-field__control {
+    min-height: 48px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background-color: var(--at-surface-strong) !important;
+    background-image: var(--lq-sheen) !important;
+    box-shadow: var(--at-shadow) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+    backdrop-filter: blur(30px) saturate(190%) !important;
+  }
+
+  /* ---------- Filter chips → segmented control: glass track, lens thumb ---------- */
+  html .lg-header .lg-filter-rail-slot .lg-filter-rail {
+    display: inline-flex !important;
+    width: auto !important;
+    max-width: 100%;
+    gap: 2px !important;
+    padding: 4px !important;
+    border-radius: 999px;
+    background-color: var(--at-surface);
+    background-image: var(--lq-sheen);
+    box-shadow: var(--at-shadow);
+    -webkit-backdrop-filter: blur(30px) saturate(190%);
+    backdrop-filter: blur(30px) saturate(190%);
+  }
+  html .lg-header .lg-filter-rail .lg-filter-rail__glyph {
+    display: none !important;
+  }
+  html .lg-header .lg-filter-rail .lg-chip {
+    min-height: 32px !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--lg-label-2) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html .lg-header .lg-filter-rail .lg-chip::before,
+  html .lg-header .lg-filter-rail .lg-chip::after {
+    display: none !important;
+  }
+  html .lg-header .lg-filter-rail .lg-chip:hover {
+    color: var(--lg-label) !important;
+  }
+  html
+    .lg-header
+    .lg-filter-rail
+    .lg-chip:is([data-selected="true"], [aria-checked="true"], [aria-pressed="true"]) {
+    background: var(--lq-lens) !important;
+    box-shadow: var(--lq-lens-shadow) !important;
+    color: var(--lg-label) !important;
+    font-weight: 600 !important;
+  }
+
+  /* ---------- Content cards: the same glass family ---------- */
+  html .lg-page :is(.ios-group__card, .ios-analytics__card, .ios-summary, .ios-compose__list),
+  html .lg-page .ios-hero {
+    border: 0 !important;
+    background-image: var(--lq-sheen);
+    box-shadow: var(--at-shadow) !important;
+  }
+  /* Detail / editor headers scroll with the page on the flat canvas. */
+  html .record-header-container {
+    border-bottom: 0 !important;
+    background: transparent !important;
+  }
+
+  /* ---------- Floating actions: glass capsule, accent primary ---------- */
+  html :is(.mobile-floating-actions, .floating-actions)::before {
+    border: 0 !important;
+    background-color: var(--at-surface-strong) !important;
+    background-image: var(--lq-sheen) !important;
+    box-shadow: var(--at-shadow) !important;
+  }
+  html
+    body
+    :is(.mobile-floating-actions, .floating-actions)
+    .floating-month-button.floating-month-button:is([type="submit"], [data-primary]):not(
+      [data-nav-back]
+    ) {
+    background-color: transparent !important;
+    background-image: var(--lq-accent) !important;
+    box-shadow: var(--lq-accent-shadow) !important;
+  }
+  html body :is(.mobile-floating-actions, .floating-actions) .floating-month-button[data-nav-back] {
+    border: 0 !important;
+    background-color: var(--at-surface-strong) !important;
+    background-image: var(--lq-sheen) !important;
+    box-shadow: var(--at-shadow) !important;
+  }
+
+  /* ---------- Pagination: a glass capsule ---------- */
+  html .lg-page .lg-pager {
+    border: 0 !important;
+    background-color: var(--at-surface-strong) !important;
+    background-image: var(--lq-sheen) !important;
+    box-shadow: var(--at-shadow) !important;
+  }
+
+  /* ---------- Dialogs: glass panels ---------- */
+  html .modal-surface {
+    border: 0 !important;
+    background-image: var(--lq-sheen) !important;
+    box-shadow:
+      0 40px 90px -24px rgb(0 0 0 / 40%),
+      var(--at-shadow) !important;
+  }
+
+  /* ---------- ⌘K palette ---------- */
+  .at-palette {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: min(14vh, 140px) 16px 16px;
+    background: rgb(0 0 0 / 22%);
+    animation: at-fade 160ms ease both;
+  }
+  [data-theme="dark"] .at-palette {
+    background: rgb(0 0 0 / 45%);
+  }
+  @keyframes at-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .at-palette__panel {
+    display: flex;
+    flex-direction: column;
+    width: min(620px, 100%);
+    max-height: min(560px, 76vh);
+    overflow: hidden;
+    border-radius: 28px;
+    background-color: var(--at-surface-strong);
+    background-image: var(--lq-sheen);
+    box-shadow:
+      0 40px 90px -24px rgb(0 0 0 / 45%),
+      var(--at-shadow);
+    color: var(--lg-label);
+    font-family: var(--lg-font);
+    -webkit-backdrop-filter: blur(30px) saturate(190%);
+    backdrop-filter: blur(30px) saturate(190%);
+    animation: at-palette-in 220ms var(--lg-ease) both;
+  }
+  @keyframes at-palette-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  .at-palette__field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--at-hair);
+    color: var(--lg-label-2);
+  }
+  .at-palette__field input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--lg-label);
+    font: 400 17px var(--lg-font);
+    outline: none;
+  }
+  .at-palette kbd {
+    display: inline-block;
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: var(--lq-lens);
+    box-shadow: var(--lq-lens-shadow);
+    color: var(--lg-label-2);
+    font: 500 11px var(--lg-font);
+    text-align: center;
+  }
+  .at-palette__list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 8px 8px;
+  }
+  .at-palette__group {
+    margin: 10px 10px 4px;
+    color: var(--lg-label-3);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .at-palette__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    padding: 6px 10px;
+    border-radius: 14px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .at-palette__item[aria-selected="true"] {
+    background: var(--lq-lens);
+    box-shadow: var(--lq-lens-shadow);
+  }
+  .at-palette__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--lg-fill);
+    color: var(--lg-tint);
+  }
+  .at-palette__label {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .at-palette__detail {
+    flex: none;
+    color: var(--lg-label-3);
+    font-size: 12.5px;
+  }
+  .at-palette__enter {
+    flex: none;
+    margin-left: auto;
+    color: var(--lg-label-3);
+  }
+  .at-palette__empty {
+    margin: 18px 10px;
+    color: var(--lg-label-3);
+    font-size: 13.5px;
+    text-align: center;
+  }
+  .at-palette__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--at-hair);
+    color: var(--lg-label-3);
+    font-size: 12px;
+  }
+}
+
+/* Icon rail (768–1199px): the search button keeps only its icon. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .lg-sidebar__search {
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+  }
+  .lg-sidebar__search-label,
+  .lg-sidebar__search-kbd {
+    display: none;
+  }
+}
+
+/* Phones never show the desktop additions. */
+@media (max-width: 767px) {
+  .lg-sidebar__search,
+  .at-palette {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-palette,
+  .at-palette__panel {
+    animation: none !important;
+  }
+}

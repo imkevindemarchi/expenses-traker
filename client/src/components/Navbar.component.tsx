@@ -1,6 +1,13 @@
 import useSidebarScrollLock from "../hooks/useSidebarScrollLock.hook";
 import { type FC, useEffect, useState } from "react";
-import { CalendarRange, ChartNoAxesCombined, ListOrdered, Settings, Shapes } from "lucide-react";
+import {
+  CalendarRange,
+  ChartNoAxesCombined,
+  ListOrdered,
+  Search,
+  Settings,
+  Shapes,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useLocation } from "react-router";
 import "../styles/v2/Sidebar.styles.css";
@@ -18,6 +25,9 @@ import { useTheme } from "../hooks";
 
 // i18n
 import { tr } from "../i18n";
+
+// utils
+import { isApplePlatform, openCommandPalette } from "../utils/command-palette.util";
 
 // routes
 import { ROUTE_PATHS } from "../routes/routes.config";
@@ -89,6 +99,18 @@ const Navbar: FC<INavbarProps> = ({ user, onLogout, dockOnly = false }) => {
         <img src={LOGO_SRC} alt="" aria-hidden="true" />
         <span className="lg-sidebar__brand-name">Expenses Traker</span>
       </NavLink>
+
+      <button
+        type="button"
+        className="lg-sidebar__search"
+        onClick={openCommandPalette}
+        aria-label={tr("Cerca")}
+        title={tr("Cerca")}
+      >
+        <Search className="lg-sidebar__search-icon" aria-hidden="true" />
+        <span className="lg-sidebar__search-label">{tr("Cerca")}</span>
+        <kbd className="lg-sidebar__search-kbd">{isApplePlatform() ? "⌘K" : "Ctrl K"}</kbd>
+      </button>
 
       <nav className="lg-sidebar__nav">
         {sidebarGroups.map((group) => (

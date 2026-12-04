@@ -40,3 +40,23 @@
   height: calc(clamp(40px, 11vw, 56px) * 1.05);
   margin: 2px 0;
 }
+
+/* Lines that only exist on one breakpoint: text that wraps on a phone. */
+@media (min-width: 768px) {
+  html body .ios-skeleton .ios-skeleton__phone-only.ios-skeleton__phone-only {
+    display: none;
+  }
+}
+
+/* Settings' "Data" group: end of the first column in the split layout
+   (≥1024px, as SPLIT_QUERY), end of the page below it. */
+@media (max-width: 1023.98px) {
+  .ios-skeleton .ios-group.ios-skeleton__split-only {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .ios-skeleton .ios-group.ios-skeleton__stack-only {
+    display: none;
+  }
+}
