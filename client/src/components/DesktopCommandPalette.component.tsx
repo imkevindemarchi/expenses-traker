@@ -9,7 +9,19 @@ import {
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { CornerDownLeft, Search, Settings, type LucideIcon } from "lucide-react";
+import {
+  CornerDownLeft,
+  FolderTree,
+  ListFilter,
+  Plus,
+  Search,
+  Settings,
+  Tag,
+  type LucideIcon,
+} from "lucide-react";
+
+// api
+import { api } from "../api";
 
 // components
 import { getSidebarGroups } from "./Navbar.component";
@@ -21,14 +33,24 @@ import { tr } from "../i18n";
 import { ROUTE_PATHS } from "../routes/routes.config";
 
 // utils
-import { COMMAND_PALETTE_EVENT, isApplePlatform } from "../utils/command-palette.util";
+import {
+  COMMAND_PALETTE_EVENT,
+  isApplePlatform,
+  requestPaletteAction,
+} from "../utils/command-palette.util";
+
+// types
+import type { Category, Subcategory } from "../types";
 
 const DESKTOP_MEDIA = "(min-width: 768px)";
+const RESULT_LIMIT = 5;
 
 type TCommand = {
   id: string;
   group: string;
   label: string;
+  detail?: string;
+  color?: string;
   icon: LucideIcon;
   run: () => void;
 };
@@ -40,13 +62,19 @@ const normalize = (value: string): string =>
     .toLowerCase()
     .trim();
 
-/** ⌘K / Ctrl+K on desktop: one field to reach any page. Navigation only. */
+/**
+ * ⌘K / Ctrl+K on desktop: one field to reach any page, start a new movement and
+ * jump to the movements of a category or subcategory. Searching reads the same
+ * category list as the app; nothing is created or changed here.
+ */
 const DesktopCommandPalette: FC = () => {
   useTranslation();
   const navigate = useNavigate();
   const [open, setOpen] = useState<boolean>(false);
   const [query, setQuery] = useState<string>("");
   const [active, setActive] = useState<number>(0);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -89,6 +117,24 @@ const DesktopCommandPalette: FC = () => {
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  // Categories and subcategories, read again at each opening so they are current.
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    api<{ categories: Category[]; subcategories: Subcategory[] }>("/categories", {
+      signal: controller.signal,
+      activity: false,
+    })
+      .then((data) => {
+        setCategories(data.categories);
+        setSubcategories(data.subcategories);
+      })
+      .catch(() => {
+        // Offline or session ended: the palette still reaches pages and actions.
+      });
+    return () => controller.abort();
+  }, [open]);
+
   const commands = useMemo<TCommand[]>(() => {
     const pages = tr("Pagine");
     const sidebarPages = getSidebarGroups().flatMap((group) =>
@@ -100,7 +146,15 @@ const DesktopCommandPalette: FC = () => {
         run: () => void navigate(link.path),
       })),
     );
+    const actions = tr("Azioni");
     return [
+      {
+        id: "new-entry",
+        group: actions,
+        label: tr("Nuovo movimento"),
+        icon: Plus,
+        run: () => requestPaletteAction({ type: "new-entry" }),
+      },
       ...sidebarPages,
       {
         id: ROUTE_PATHS.settings,
@@ -116,8 +170,56 @@ const DesktopCommandPalette: FC = () => {
 
   const items = useMemo<TCommand[]>(() => {
     const term = normalize(query);
-    return term ? commands.filter((command) => normalize(command.label).includes(term)) : commands;
-  }, [commands, query]);
+    if (!term) return commands;
+    const categoryById = new Map(categories.map((item) => [item._id, item]));
+    const categoryGroup = tr("Categorie");
+    const categoryItems: TCommand[] = categories
+      .filter((item) => normalize(item.name).includes(term))
+      .slice(0, RESULT_LIMIT)
+      .map((item) => ({
+        id: `category-${item._id}`,
+        group: categoryGroup,
+        label: item.name,
+        detail: tr("Categoria"),
+        color: item.color,
+        icon: Tag,
+        run: () => requestPaletteAction({ type: "entries", category: item._id }),
+      }));
+    const subcategoryItems: TCommand[] = subcategories
+      .filter((item) => normalize(item.name).includes(term))
+      .slice(0, RESULT_LIMIT)
+      .map((item) => {
+        const parent = categoryById.get(item.category);
+        return {
+          id: `subcategory-${item._id}`,
+          group: categoryGroup,
+          label: item.name,
+          detail: parent ? parent.name : tr("Sottocategoria"),
+          color: parent?.color,
+          icon: FolderTree,
+          run: () =>
+            requestPaletteAction({
+              type: "entries",
+              category: item.category,
+              subcategory: item._id,
+            }),
+        };
+      });
+    const searchItem: TCommand[] =
+      query.trim().length >= 2
+        ? [
+            {
+              id: "search-entries",
+              group: tr("Movimenti"),
+              label: tr("Cerca «{{term}}» nei movimenti", { term: query.trim() }),
+              icon: ListFilter,
+              run: () => requestPaletteAction({ type: "entries", search: query.trim() }),
+            },
+          ]
+        : [];
+    const matched = commands.filter((command) => normalize(command.label).includes(term));
+    return [...categoryItems, ...subcategoryItems, ...searchItem, ...matched];
+  }, [commands, query, categories, subcategories]);
 
   useEffect(() => {
     listRef.current
@@ -176,8 +278,8 @@ const DesktopCommandPalette: FC = () => {
               setActive(0);
             }}
             onKeyDown={onKeyDown}
-            placeholder={tr("Cerca una pagina…")}
-            aria-label={tr("Cerca una pagina…")}
+            placeholder={tr("Cerca categorie, pagine o azioni…")}
+            aria-label={tr("Cerca categorie, pagine o azioni…")}
             role="combobox"
             aria-expanded="true"
             aria-controls="desktop-command-palette-list"
@@ -211,10 +313,15 @@ const DesktopCommandPalette: FC = () => {
                   onMouseMove={() => index !== active && setActive(index)}
                   onClick={() => run(command)}
                 >
-                  <span className="at-palette__icon" aria-hidden="true">
+                  <span
+                    className="at-palette__icon"
+                    aria-hidden="true"
+                    style={command.color ? { color: command.color } : undefined}
+                  >
                     <Icon size={16} strokeWidth={2} />
                   </span>
                   <span className="at-palette__label">{command.label}</span>
+                  {command.detail && <span className="at-palette__detail">{command.detail}</span>}
                   {index === active && (
                     <CornerDownLeft className="at-palette__enter" size={14} aria-hidden="true" />
                   )}

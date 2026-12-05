@@ -6,7 +6,8 @@ import { ROUTE_PATHS, pageFromPath, safeReturnPath, type Page } from "./routes/r
 import { usePageTitle } from "./hooks/use-page-title.hook";
 import { useTranslation } from "react-i18next";
 import { tr } from "./i18n";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { PALETTE_ACTION_EVENT, type TPaletteAction } from "./utils/command-palette.util";
 import { Layers3 } from "lucide-react";
 import { api, ApiError, today } from "./api";
 import type { User, Category, Subcategory, Entry, Summary } from "./types";
@@ -328,6 +329,15 @@ export default function App() {
     )
       setManageEdit(null);
   };
+  // Filters chosen in the ⌘K palette, applied once the movements page is shown.
+  const pendingPaletteFilters = useRef<Extract<TPaletteAction, { type: "entries" }> | null>(null);
+  const applyPaletteFilters = (action: Extract<TPaletteAction, { type: "entries" }>) => {
+    setSearch(action.search ?? "");
+    setFilterCategory(action.category ?? "");
+    setFilterSubcategory(action.subcategory ?? "");
+    setFilterKind("");
+    setListPage(1);
+  };
   useEffect(() => {
     setSearch("");
     setFilterCategory("");
@@ -339,7 +349,32 @@ export default function App() {
     setDeleteAction(null);
     setFiltersModalOpen(false);
     window.scrollTo({ top: 0, behavior: "instant" });
+    const pending = pendingPaletteFilters.current;
+    pendingPaletteFilters.current = null;
+    if (pending && location.pathname === ROUTE_PATHS.entries) applyPaletteFilters(pending);
   }, [location.pathname]);
+  const paletteActionRef = useRef<(action: TPaletteAction) => void>(() => {});
+  useEffect(() => {
+    paletteActionRef.current = (action) => {
+      if (action.type === "new-entry") {
+        openEntry();
+        return;
+      }
+      if (location.pathname === ROUTE_PATHS.entries) {
+        applyPaletteFilters(action);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      pendingPaletteFilters.current = action;
+      navigate(ROUTE_PATHS.entries);
+    };
+  });
+  useEffect(() => {
+    const onAction = (event: Event) =>
+      paletteActionRef.current((event as CustomEvent<TPaletteAction>).detail);
+    window.addEventListener(PALETTE_ACTION_EVENT, onAction);
+    return () => window.removeEventListener(PALETTE_ACTION_EVENT, onAction);
+  }, []);
   const changePage = (next: Page) => {
     navigate(ROUTE_PATHS[next]);
     setSearch("");

@@ -281,7 +281,9 @@
   "{{count}} sottocategorie_other": "{{count}} subcategories",
   "Pagine": "Pages",
   "Ricerca rapida": "Quick search",
-  "Cerca una pagina…": "Search for a page…",
+  "Cerca categorie, pagine o azioni…": "Search categories, pages or actions…",
+  "Azioni": "Actions",
+  "Cerca «{{term}}» nei movimenti": "Search “{{term}}” in transactions",
   "per spostarti": "to move",
   "per aprire": "to open",
   "per aprire o chiudere": "to open or close"
