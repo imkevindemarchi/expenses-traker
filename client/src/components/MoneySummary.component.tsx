@@ -1,4 +1,4 @@
-import { type CSSProperties } from "react";
+import { type CSSProperties, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { PieChart, Shapes, Wallet } from "lucide-react";
 import { useMoney } from "../contexts/currency.context";
@@ -7,6 +7,11 @@ import { budgetStatus } from "../utils/budget";
 import { locale, tr } from "../i18n";
 import EmptyState from "./EmptyState.component";
 import type { Category, Summary } from "../types";
+
+// chart.js loads with the first chart, as on the monthly trend.
+const CategoryPieChart = lazy(() =>
+  import("./MoneyCharts.component").then((module) => ({ default: module.CategoryPieChart })),
+);
 
 /** Balance of the period: the Alice & Kevin earnings hero, income vs expenses. */
 export function BalanceHero({ eyebrow, summary }: { eyebrow: string; summary: Summary }) {
@@ -100,7 +105,7 @@ export function BudgetSection({
   );
 }
 
-/** Expenses by category: one row per category with its share of the total. */
+/** Expenses by category: a pie of the shares, then one row per category as its legend. */
 export function CategorySpending({
   summary,
   categories,
@@ -125,13 +130,27 @@ export function CategorySpending({
         </div>
       ) : (
         <div className="ios-analytics__card ios-analytics__list">
+          <div className="et-category-pie">
+            <Suspense fallback={null}>
+              <CategoryPieChart
+                slices={summary.byCategory.map((item) => {
+                  const category = categories.get(item._id);
+                  return {
+                    label: category?.name ?? tr("Categoria"),
+                    value: item.total,
+                    color: category?.color ?? "#8e8e93",
+                  };
+                })}
+              />
+            </Suspense>
+          </div>
           {summary.byCategory.map((item) => {
             const category = categories.get(item._id);
             const share = (item.total / summary.expense) * 100;
             return (
               <div
                 key={item._id}
-                className="ios-analytics__row ios-analytics__row--static ios-analytics__row--meter"
+                className="ios-analytics__row ios-analytics__row--static et-category-row"
                 style={{ "--row-color": category?.color ?? "#8e8e93" } as CSSProperties}
               >
                 <span className="ios-analytics__row-icon" aria-hidden="true">
@@ -146,9 +165,6 @@ export function CategorySpending({
                   </small>
                 </span>
                 <span className="ios-analytics__row-value">{money(item.total)}</span>
-                <span className="ios-analytics__meter" aria-hidden="true">
-                  <span style={{ width: `${Math.min(100, Math.max(0, share))}%` }} />
-                </span>
               </div>
             );
           })}
