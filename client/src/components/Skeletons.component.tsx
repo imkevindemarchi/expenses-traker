@@ -46,9 +46,12 @@ export function RowsSkeleton({
   chevron = true,
   list = false,
   wrapOnPhone = false,
+  pie = false,
 }: {
   rows: number;
   meter?: boolean;
+  /** Expenses by category: the pie on top of the rows, in the same card. */
+  pie?: boolean;
   chevron?: boolean;
   /** Movement rows: the card of EntryList (et-entry-list) instead of a stats list. */
   list?: boolean;
@@ -57,6 +60,11 @@ export function RowsSkeleton({
 }) {
   return (
     <div className={`ios-analytics__card ${list ? "et-entry-list" : "ios-analytics__list"}`}>
+      {pie && (
+        <div className="et-category-pie">
+          <Shape width={184} height={184} round />
+        </div>
+      )}
       {Array.from({ length: rows }, (_, i) => (
         <div
           key={i}
@@ -140,7 +148,7 @@ function CategoriesSpendingSkeleton() {
   return (
     <section className="ios-analytics__section et-pair">
       <SectionTitle width={190} />
-      <RowsSkeleton rows={4} meter chevron={false} />
+      <RowsSkeleton rows={4} pie chevron={false} />
       <Footnote width={150} />
     </section>
   );

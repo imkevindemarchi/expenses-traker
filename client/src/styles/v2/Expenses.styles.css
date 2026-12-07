@@ -479,6 +479,26 @@
   color: var(--kind-color);
 }
 
+/* Expenses by category: the pie on top of the list, the rows are its legend. */
+.et-category-pie {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 220px;
+  padding: 12px;
+}
+.et-category-pie + .ios-analytics__row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  border-top: 0.5px solid var(--lg-separator);
+}
+.et-category-row .ios-analytics__row-value {
+  color: var(--lg-label);
+}
+
 /* Wide screens: the chart and the expenses by category share a row, so they
    take the same height — the taller one sets it, the chart grows to fill its
    card and the category list card stretches to the same bottom edge. */
