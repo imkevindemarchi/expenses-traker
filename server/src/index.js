@@ -2,6 +2,7 @@ import "dotenv/config";
 import mongoose from "mongoose";
 import dns from "node:dns";
 import { app } from "./app.js";
+import { serverPort } from "./port.js";
 import { Account, Category, Subcategory, Entry } from "./models.js";
 const { JWT_SECRET, MONGODB_URI, APP_ORIGIN } = process.env;
 
@@ -20,7 +21,10 @@ if (!hello.setName && hello.msg !== "isdbgrid")
     "MongoDB deve usare un replica set. Usa MongoDB Atlas oppure segui la guida locale nel README.",
   );
 await Promise.all([Account.init(), Category.init(), Subcategory.init(), Entry.init()]);
-const server = app.listen(4001, () => console.log(`Expenses Traker disponibile sulla porta 4001`));
+const port = serverPort();
+const server = app.listen(port, () =>
+  console.log(`Expenses Traker disponibile sulla porta ${port}`),
+);
 let stopping = false;
 for (const signal of ["SIGINT", "SIGTERM"])
   process.on(signal, () => {
