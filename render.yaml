@@ -1,0 +1,29 @@
+# Configurazione di Render (Blueprint) per Expenses Traker.
+# Un solo Web Service: Express serve le API su /api e il frontend compilato da client/dist.
+# Se il servizio esiste già con lo stesso nome, Render aggiorna solo i campi indicati qui
+# (piano e regione restano quelli attuali). I segreti con sync: false vanno inseriti a mano
+# nella dashboard: Render non li sovrascrive.
+services:
+  - type: web
+    name: expenses-traker
+    runtime: node
+    # --include=dev: con NODE_ENV=production npm salterebbe vite/typescript e la build fallirebbe.
+    buildCommand: npm --prefix server ci --omit=dev && npm --prefix client ci --include=dev && npm run build
+    startCommand: npm run start:server
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NODE_ENV
+        value: production
+      # Render sta dietro un proxy: serve per leggere l'IP reale nel rate limit del login.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      # URL pubblico dell'app, es. https://expenses-traker.onrender.com o il dominio.
+      - key: APP_ORIGIN
+        sync: false
