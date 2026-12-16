@@ -23,7 +23,7 @@ setGlassClarityPersistence((glassClarity) =>
 
 createRoot(document.getElementById("root")!).render(
   // Commit the destination immediately so its loading UI and navigation stay responsive.
-  <BrowserRouter unstable_useTransitions={false}>
+  <BrowserRouter useTransitions={false}>
     <ThemeProvider>
       <Bootloader>
         <App />
