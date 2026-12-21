@@ -287,5 +287,18 @@
   "Cerca «{{term}}» nei movimenti": "Cerca «{{term}}» nei movimenti",
   "per spostarti": "per spostarti",
   "per aprire": "per aprire",
-  "per aprire o chiudere": "per aprire o chiudere"
+  "per aprire o chiudere": "per aprire o chiudere",
+  "Nuova spesa": "Nuova spesa",
+  "Nuova entrata": "Nuova entrata",
+  "Passo {{current}} di {{total}}": "Passo {{current}} di {{total}}",
+  "Scelte fatte": "Scelte fatte",
+  "Su cosa hai speso?": "Su cosa hai speso?",
+  "Da dove arriva l'entrata?": "Da dove arriva l'entrata?",
+  "Quanto hai speso?": "Quanto hai speso?",
+  "Quanto hai incassato?": "Quanto hai incassato?",
+  "Tocca una categoria per continuare": "Tocca una categoria per continuare",
+  "Tocca una sottocategoria per continuare": "Tocca una sottocategoria per continuare",
+  "Salva spesa": "Salva spesa",
+  "Salva entrata": "Salva entrata",
+  "Chiudi": "Chiudi"
 }

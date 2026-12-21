@@ -1,0 +1,471 @@
+/* ==========================================================================
+   New movement: guided steps (direction "B · Passi guidati").
+   One question per step in a large title, a thicker progress bar and the
+   choices made so far as glass chips that lead back to their step.
+   ========================================================================== */
+
+.et-wizard {
+  gap: 16px;
+}
+.et-wizard .ios-compose__steps {
+  gap: 6px;
+}
+.et-wizard .ios-compose__step {
+  height: 6px;
+}
+
+.et-step-title {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--lg-label);
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.et-step-hint {
+  margin: 0;
+  color: var(--lg-label-2);
+  font-size: var(--ios-footnote, 13px);
+  line-height: 18px;
+  text-align: center;
+}
+
+/* ---------- Choices so far ---------- */
+.et-trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.et-trail__chip,
+.et-trail__next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 34px;
+  border-radius: var(--lg-radius-pill);
+  font-size: 13px;
+  line-height: 18px;
+}
+.et-trail__chip {
+  --chip-color: var(--lg-tint);
+  position: relative;
+  padding: 0 12px 0 8px;
+  border: 0.5px solid var(--lg-glass-rim);
+  background: var(--lg-glass-fill-strong);
+  -webkit-backdrop-filter: blur(var(--lg-glass-blur)) saturate(var(--lg-glass-sat));
+  backdrop-filter: blur(var(--lg-glass-blur)) saturate(var(--lg-glass-sat));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  color: var(--lg-label);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 220ms var(--lg-spring, ease);
+}
+/* A 44px touch target around the smaller chip. */
+.et-trail__chip::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
+.et-trail__chip:active:not(:disabled) {
+  scale: 0.95;
+}
+.et-trail__chip:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.et-trail__chip:focus-visible {
+  outline: 2px solid var(--lg-tint);
+  outline-offset: 2px;
+}
+.et-trail__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--lg-radius-pill);
+  background: color-mix(in srgb, var(--chip-color) 18%, transparent);
+  color: var(--chip-color);
+}
+.et-trail__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: 4px;
+  border-radius: var(--lg-radius-pill);
+  background: var(--chip-color);
+}
+.et-trail__glyph {
+  flex: none;
+  margin-left: 2px;
+  color: var(--chip-color);
+}
+.et-trail__next {
+  padding: 0 12px;
+  border: 1px dashed color-mix(in srgb, var(--lg-label) 28%, transparent);
+  color: var(--lg-label-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .et-trail__chip {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Full-screen session (like the guided workout of Gym Traker): it covers the
+   app, takes the colour of what is being recorded and fits the visible area
+   exactly. Bar on top, the step in the middle (it scrolls on its own), the
+   main action at the bottom, in the thumb zone.
+   ========================================================================== */
+html:has(.et-live) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.et-live {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  padding: calc(var(--app-safe-top, env(safe-area-inset-top, 0px)) + 36px)
+    max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  background:
+    radial-gradient(
+      110% 55% at 50% 0%,
+      color-mix(in srgb, var(--row-color, var(--lg-tint)) 22%, transparent) 0,
+      transparent 72%
+    ),
+    var(--lg-bg);
+  color: var(--lg-label);
+  font-family: var(--lg-font);
+  outline: none;
+  animation: et-live-in 380ms var(--lg-ease, ease) both;
+}
+@keyframes et-live-in {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+@media (min-width: 768px) {
+  .et-live {
+    padding-top: 28px;
+    padding-bottom: 32px;
+  }
+}
+.et-live__inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 560px;
+  min-height: 0;
+  margin: 0 auto;
+}
+
+/* ---------- Bar: back, title and step, close ---------- */
+.et-live__bar {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+.et-live__bar-button.icon-button {
+  width: 44px;
+  height: 44px;
+  border: 0.5px solid var(--lg-glass-rim);
+  border-radius: var(--lg-radius-pill);
+  background: var(--lg-glass-fill-strong);
+  -webkit-backdrop-filter: blur(var(--lg-glass-blur)) saturate(var(--lg-glass-sat));
+  backdrop-filter: blur(var(--lg-glass-blur)) saturate(var(--lg-glass-sat));
+  box-shadow: var(--lg-glass-shadow);
+  color: var(--lg-label);
+}
+.et-live__heading {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+}
+.et-live__heading h2 {
+  max-width: 100%;
+  overflow: hidden;
+  margin: 0;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.et-live__heading p {
+  margin: 0;
+  color: var(--lg-label-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.et-wizard__progress {
+  display: grid;
+  flex-shrink: 0;
+  gap: 12px;
+}
+.et-live .ios-compose__step {
+  height: 6px;
+  background: var(--lg-fill-strong);
+}
+.et-live .ios-compose__step[data-state] {
+  background: var(--row-color, var(--lg-tint));
+}
+
+/* ---------- The step: scrolls on its own, never the page ---------- */
+.et-live__body {
+  flex: 1 1 auto;
+  align-content: start;
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 2px 4px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.et-live__body::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Main action at the bottom ---------- */
+.et-live__action {
+  display: grid;
+  flex-shrink: 0;
+}
+.et-live__action:empty {
+  display: none;
+}
+.et-live__save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: clamp(60px, 9dvh, 72px);
+  border: 0;
+  border-radius: var(--lg-radius-pill);
+  background: color-mix(in srgb, var(--lg-tint) 70%, #000);
+  box-shadow:
+    0 14px 30px -16px var(--lg-tint),
+    inset 0 1px 0 rgb(255 255 255 / 30%);
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale 180ms var(--lg-spring),
+    filter 160ms ease,
+    opacity 160ms ease;
+}
+.et-live__save:active:not(:disabled) {
+  scale: 0.97;
+}
+@media (hover: hover) {
+  .et-live__save:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+}
+.et-live__save:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.et-live__save:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--lg-tint) 50%, transparent);
+  outline-offset: 3px;
+}
+.et-live__action .et-step-hint {
+  padding: 6px 0 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .et-live {
+    animation: none;
+  }
+  .et-live__save {
+    transition: none;
+  }
+}
+
+/* Last step: the amount is the big figure of the screen. */
+.et-live .et-amount {
+  padding: 26px 18px 18px;
+  border-radius: var(--lg-radius-lg);
+}
+.et-live .et-amount input {
+  font-size: clamp(48px, 15vw, 72px);
+}
+
+/* ==========================================================================
+   First step: expense or income. A glass glyph with the question in the
+   middle, the two choices as large rows below (in the thumb zone on phones),
+   like the first choice of an iOS setup.
+   ========================================================================== */
+.et-kind-hero {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  text-align: center;
+}
+.et-kind-hero__glyph {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 6px;
+  border: 0.5px solid var(--lg-glass-rim);
+  border-radius: var(--lg-radius-lg);
+  background: var(--lg-glass-fill-strong);
+  -webkit-backdrop-filter: blur(var(--lg-glass-blur)) saturate(var(--lg-glass-sat));
+  backdrop-filter: blur(var(--lg-glass-blur)) saturate(var(--lg-glass-sat));
+  box-shadow: var(--lg-glass-shadow);
+  color: var(--lg-tint);
+}
+.et-kind-hero .et-step-title {
+  padding: 0;
+  font-size: 30px;
+  text-align: center;
+}
+.et-kind-hero p {
+  margin: 0;
+  color: var(--lg-label-2);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.et-kind-rows {
+  display: grid;
+  gap: 12px;
+}
+.et-kind-row {
+  --kind-color: var(--lg-tint);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 92px;
+  padding: 16px 18px 16px 16px;
+  border: 0.5px solid var(--lg-card-edge);
+  border-radius: var(--lg-radius-lg);
+  background: var(--lg-card);
+  box-shadow: var(--lg-card-shadow);
+  color: var(--lg-label);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale 220ms var(--lg-spring, ease),
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+.et-kind-row:active:not(:disabled) {
+  scale: 0.97;
+}
+@media (hover: hover) {
+  .et-kind-row:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--kind-color) 7%, var(--lg-card));
+  }
+}
+.et-kind-row:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.et-kind-row:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--kind-color) 50%, transparent);
+  outline-offset: 2px;
+}
+.et-kind-row[aria-pressed="true"] {
+  box-shadow:
+    inset 0 0 0 2px var(--kind-color),
+    var(--lg-card-shadow);
+}
+.et-kind-row__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--kind-color) 78%, #fff) 0%,
+    var(--kind-color) 100%
+  );
+  box-shadow:
+    0 10px 22px -12px var(--kind-color),
+    inset 0 1px 0 rgb(255 255 255 / 35%);
+  color: #fff;
+}
+.et-kind-row__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.et-kind-row__copy strong {
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.et-kind-row__copy span {
+  color: var(--lg-label-2);
+  font-size: 14px;
+  line-height: 19px;
+}
+.et-kind-row__go {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--lg-radius-pill);
+  background: var(--lg-fill);
+  color: var(--lg-label-3);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.et-kind-row[aria-pressed="true"] .et-kind-row__go {
+  background: var(--kind-color);
+  color: #fff;
+}
+
+/* Full screen: the question in the middle, the choices at the bottom. */
+.et-live__body[data-step="0"] {
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: stretch;
+}
+.et-live__body[data-step="0"] .et-kind-hero {
+  align-self: center;
+}
+/* Sheet: some air around the question. */
+.et-wizard:not(.et-live__body)[data-step="0"] .et-kind-hero {
+  padding: 12px 12px 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .et-kind-row,
+  .et-kind-row__go {
+    transition: none;
+  }
+}

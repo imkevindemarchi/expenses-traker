@@ -36,6 +36,7 @@ export default function ChoiceList({
   advance = false,
   searchPosition = "top",
   layout = "list",
+  hideHeader = false,
   onChoose,
 }: {
   title: string;
@@ -52,6 +53,8 @@ export default function ChoiceList({
   searchPosition?: "top" | "bottom";
   /** "tiles": large tinted buttons in a grid, for the first choice of a sheet. */
   layout?: "list" | "tiles";
+  /** The sheet already asks the question in its own title: the header only names the list. */
+  hideHeader?: boolean;
   onChoose: (key: string) => void;
 }) {
   useTranslation();
@@ -79,7 +82,7 @@ export default function ChoiceList({
           onChange={(event) => setSearch(event.target.value)}
         />
       )}
-      <p className="ios-compose__header">{title}</p>
+      {!hideHeader && <p className="ios-compose__header">{title}</p>}
       {visible.length && layout === "tiles" ? (
         <div className="ios-choice-tiles" role="listbox" aria-label={title}>
           {visible.map((choice) => {

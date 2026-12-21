@@ -287,5 +287,18 @@
   "Cerca «{{term}}» nei movimenti": "Search “{{term}}” in transactions",
   "per spostarti": "to move",
   "per aprire": "to open",
-  "per aprire o chiudere": "to open or close"
+  "per aprire o chiudere": "to open or close",
+  "Nuova spesa": "New expense",
+  "Nuova entrata": "New income",
+  "Passo {{current}} di {{total}}": "Step {{current}} of {{total}}",
+  "Scelte fatte": "Choices so far",
+  "Su cosa hai speso?": "What did you spend on?",
+  "Da dove arriva l'entrata?": "Where does the income come from?",
+  "Quanto hai speso?": "How much did you spend?",
+  "Quanto hai incassato?": "How much did you receive?",
+  "Tocca una categoria per continuare": "Tap a category to continue",
+  "Tocca una sottocategoria per continuare": "Tap a subcategory to continue",
+  "Salva spesa": "Save expense",
+  "Salva entrata": "Save income",
+  "Chiudi": "Close"
 }
