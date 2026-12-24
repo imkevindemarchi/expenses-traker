@@ -525,6 +525,14 @@ export default function App() {
                     onCreateCategory={() =>
                       setManageEdit({ mode: "category", name: "", color: "#32cd32", category: "" })
                     }
+                    onCreate={() =>
+                      setManageEdit({
+                        mode: "subcategory",
+                        name: "",
+                        color: "#32cd32",
+                        category: "",
+                      })
+                    }
                     onEditCategory={(category) =>
                       setManageEdit({
                         mode: "category",

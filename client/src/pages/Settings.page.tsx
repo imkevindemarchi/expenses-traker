@@ -12,7 +12,6 @@ import {
   Eye,
   EyeOff,
   LockKeyhole,
-  Trash2,
   Upload,
   UserRound,
   Wallet,
@@ -26,6 +25,7 @@ import AppearanceSettings from "../components/AppearanceSettings.component";
 import Modal from "../components/Modal.component";
 import ChoiceList from "../components/ChoiceList.component";
 import DeleteConfirmModal from "../components/DeleteConfirmModal.component";
+import DangerZone from "../components/DangerZone.component";
 import BudgetPicker from "../components/BudgetPicker.component";
 import "../styles/v2/Expenses.styles.css";
 
@@ -257,27 +257,21 @@ export default function SettingsPage({
             if (file) void importData(file);
           }}
         />
-        <button
-          type="button"
-          className="ios-cell ios-cell--danger"
-          disabled={disabled}
-          onClick={() => setDeleteOpen(true)}
-        >
-          <span className="ios-cell__icon" style={cellColor("#ff453a")}>
-            <Trash2 aria-hidden="true" />
-          </span>
-          <span className="ios-cell__label">
-            {tr("Elimina account")}
-            <small>{tr("Elimina definitivamente il tuo account e tutti i dati associati.")}</small>
-          </span>
-          <span className="ios-cell__value" />
-        </button>
       </div>
       <p className="ios-group__footer">
         {tr(
           "L’importazione aggiunge categorie, sottocategorie e movimenti al tuo account. Importare più volte lo stesso backup può duplicare i movimenti.",
         )}
       </p>
+      {/* Same red card as every deletion; the account keeps its typed
+          confirmation in the sheet, as an extra safeguard. */}
+      <DangerZone
+        className="mt-4"
+        title={tr("Elimina account")}
+        description={tr("Elimina definitivamente il tuo account e tutti i dati associati.")}
+        disabled={disabled}
+        onDelete={() => setDeleteOpen(true)}
+      />
     </section>
   );
 

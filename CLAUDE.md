@@ -12,6 +12,14 @@ App per spese ed entrate mensili con categorie e sottocategorie, budget, riepilo
 `npm run install:all`, poi `npm run dev:server` e `npm run dev:client`.
 Porte fisse: frontend **3001**, API **4001**, preview **4101**. Dal telefono sulla stessa Wi-Fi: `http://IP-DEL-PC:3001`.
 
+## Ruolo e approccio UI
+Lavora come uno sviluppatore front-end/UI Apple che progetta con Liquid Glass (HIG di iOS 26):
+- Mobile-first; su desktop la stessa struttura, centrata.
+- Barra in alto: indietro a sinistra, titolo compatto al centro sempre leggibile (se serve, troncato con i puntini, mai nascosto dai pulsanti); a destra le azioni come icone visibili in un gruppo di vetro. Il menu "…" solo se le icone non ci stanno davvero.
+- Modifica sul posto: la matita diventa la ✓ tinta che salva; indietro annulla, con conferma se ci sono modifiche.
+- Liste raggruppate inset; eliminazione in una scheda rossa in fondo alla modifica (come `DangerZone` di AK).
+- Aree di tocco di almeno 44px; animazioni da app nativa che rispettano `prefers-reduced-motion`.
+
 ## Regole front-end
 - Rispondi a Kevin in italiano. Alias: AK = alice-and-kevin, ET = expenses-traker, GT = gym-traker.
 - Design system "Liquid Glass" (stile iOS): usa i token `--lg-*` di `client/src/styles/v2/Tokens.styles.css` (tint `--lg-tint`, raggi `--lg-radius-*`, curve `--lg-spring`/`--lg-ease`, vetro `--lg-glass-*`). Non introdurre colori esadecimali nuovi.

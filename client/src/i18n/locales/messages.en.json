@@ -300,5 +300,10 @@
   "Tocca una sottocategoria per continuare": "Tap a subcategory to continue",
   "Salva spesa": "Save expense",
   "Salva entrata": "Save income",
-  "Chiudi": "Close"
+  "Chiudi": "Close",
+  "Elimina definitivamente": "Delete permanently",
+  "Elimina definitivamente questo movimento.": "Permanently delete this entry.",
+  "Elimina definitivamente questa categoria.": "Permanently delete this category.",
+  "Elimina definitivamente questa sottocategoria.": "Permanently delete this subcategory.",
+  "Conferma eliminazione": "Confirm deletion"
 }

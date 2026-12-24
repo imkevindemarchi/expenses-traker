@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
   ChevronLeft,
@@ -8,7 +9,6 @@ import {
   Plus,
   Save,
   Shapes,
-  Trash2,
   Type,
   X,
 } from "lucide-react";
@@ -17,9 +17,10 @@ import type { Category } from "../types";
 import Modal from "./Modal.component";
 import Button from "./Button.component";
 import ChoiceList from "./ChoiceList.component";
-import InlineDeleteConfirm from "./InlineDeleteConfirm.component";
+import DangerZone from "./DangerZone.component";
 import "../styles/v2/Compose.styles.css";
 import "../styles/v2/Expenses.styles.css";
+import "../styles/EntryWizard.styles.css";
 
 export type ManageForm = {
   mode: "category" | "subcategory";
@@ -69,6 +70,10 @@ export default function ManageModal({
     if (openedNew) nameRef.current?.focus({ preventScroll: true });
   }, [openedNew]);
   const parent = categories.find((item) => item._id === form?.category);
+  // A new subcategory starts from its main category, chosen on the same cards
+  // as the new-entry flow.
+  const newSubcategory = form?.mode === "subcategory" && !form.id;
+  const pickingParent = choosingParent || (newSubcategory && !parent);
   const accent = form?.mode === "category" ? form.color : parent?.color;
   const title = tr(
     form?.mode === "category"
@@ -94,30 +99,14 @@ export default function ManageModal({
       }}
       footer={
         <div className="modal-record-actions flex w-full flex-col gap-3">
-          {confirmingDelete && form?.id && (
-            <InlineDeleteConfirm
-              title={tr(form.mode === "category" ? "Elimina categoria" : "Elimina sottocategoria")}
-              message={tr(
-                "Le categorie collegate a sottocategorie o movimenti non vengono eliminate: riassegna prima i dati collegati.",
-              )}
-              confirmLabel={tr("Elimina")}
-              deletingLabel={tr("Eliminazione…")}
-              cancelLabel={tr("Annulla")}
-              isDeleting={busy}
-              preview={{
-                media:
-                  form.mode === "category" ? (
-                    <Shapes size={20} strokeWidth={2} />
-                  ) : (
-                    <Layers3 size={20} strokeWidth={2} />
-                  ),
-                title: form.name,
-              }}
-              onCancel={() => setConfirmingDelete(false)}
-              onConfirm={() => void onDelete()}
-            />
-          )}
-          {choosingParent ? (
+          {pickingParent && !choosingParent ? (
+            <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:gap-3">
+              <Button variant="secondary" disabled={busy} onClick={onClose}>
+                <X size={17} strokeWidth={2} />
+                <span>{tr("Annulla")}</span>
+              </Button>
+            </div>
+          ) : choosingParent ? (
             <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:gap-3">
               <Button variant="secondary" onClick={() => setChoosingParent(false)}>
                 <ChevronLeft size={17} strokeWidth={2} />
@@ -125,20 +114,8 @@ export default function ManageModal({
               </Button>
             </div>
           ) : (
-            // Same footer as the note details of Alice & Kevin: trash on the
-            // left, then cancel and save.
+            // Cancel and save; deleting is the red card at the end of the form.
             <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:gap-3">
-              {form?.id && (
-<Button
-                  variant="danger-outline"
-                  className="mr-auto"
-                  disabled={busy}
-                  onClick={() => setConfirmingDelete(true)}
-                >
-                  <Trash2 size={17} strokeWidth={2} />
-                  <span>{tr("Elimina")}</span>
-                </Button>
-              )}
               <Button variant="secondary" disabled={busy} onClick={onClose}>
                 <X size={17} strokeWidth={2} />
                 <span>{tr("Annulla")}</span>
@@ -162,7 +139,36 @@ export default function ManageModal({
     >
       {form && (
         <form id="manage-form" onSubmit={onSubmit} className="ios-compose" noValidate>
-          {choosingParent ? (
+          {pickingParent && newSubcategory ? (
+            <div className="et-wizard et-parent-tiles">
+              <ChoiceList
+                title={tr("Scegli la categoria")}
+                layout="tiles"
+                advance
+                searchable={categories.length > 6}
+                choices={categories.map((item) => ({
+                  key: item._id,
+                  label: item.name,
+                  color: item.color,
+                  icon: <Shapes size={17} />,
+                }))}
+                value={form.category}
+                searchPlaceholder={tr("Cerca categoria…")}
+                emptyText={tr("Crea la tua prima categoria per iniziare.")}
+                disabled={busy || categoriesLoading}
+                onChoose={(key) => {
+                  const chosen = categories.find((item) => item._id === key);
+                  // Render the name step now and focus it inside the tap: iOS
+                  // only opens the keyboard for a focus made during the gesture.
+                  flushSync(() => {
+                    setChoosingParent(false);
+                    onChange({ ...form, category: key, color: chosen?.color ?? form.color });
+                  });
+                  nameRef.current?.focus({ preventScroll: true });
+                }}
+              />
+            </div>
+          ) : choosingParent ? (
             <ChoiceList
               title={tr("Categoria principale obbligatoria")}
               choices={categories.map((item) => ({
@@ -185,8 +191,14 @@ export default function ManageModal({
                 <p className="ios-compose__header">
                   {tr(form.mode === "category" ? "Categoria" : "Sottocategoria")}
                 </p>
-                <div className="ios-compose__list" style={{ "--row-color": accent } as CSSProperties}>
-                  <label className="ios-compose__row ios-compose__row--static" htmlFor="manage-name">
+                <div
+                  className="ios-compose__list"
+                  style={{ "--row-color": accent } as CSSProperties}
+                >
+                  <label
+                    className="ios-compose__row ios-compose__row--static"
+                    htmlFor="manage-name"
+                  >
                     <span className="ios-compose__icon" aria-hidden="true">
                       {form.mode === "category" ? <Type size={17} /> : <Layers3 size={17} />}
                     </span>
@@ -227,7 +239,7 @@ export default function ManageModal({
                   )}
                 </div>
               </div>
-              {form.mode === "subcategory" && form.id && (
+              {form.mode === "subcategory" && (
                 <div className="ios-compose__group">
                   <p className="ios-compose__header">{tr("Categoria principale obbligatoria")}</p>
                   <div className="ios-compose__list">
@@ -247,12 +259,38 @@ export default function ManageModal({
                       <ChevronRight size={17} className="ios-compose__chevron" aria-hidden="true" />
                     </button>
                   </div>
-                  <p className="ios-compose__footnote">
-                    {tr(
-                      "Una sottocategoria già usata nei movimenti può essere rinominata, ma va riassegnata prima di cambiare categoria principale.",
-                    )}
-                  </p>
+                  {form.id && (
+                    <p className="ios-compose__footnote">
+                      {tr(
+                        "Una sottocategoria già usata nei movimenti può essere rinominata, ma va riassegnata prima di cambiare categoria principale.",
+                      )}
+                    </p>
+                  )}
                 </div>
+              )}
+              {form.id && (
+                <DangerZone
+                  title={tr(
+                    form.mode === "category" ? "Elimina categoria" : "Elimina sottocategoria",
+                  )}
+                  description={tr(
+                    form.mode === "category"
+                      ? "Elimina definitivamente questa categoria."
+                      : "Elimina definitivamente questa sottocategoria.",
+                  )}
+                  disabled={busy}
+                  onDelete={() => setConfirmingDelete(true)}
+                  confirm={{
+                    isOpen: confirmingDelete,
+                    title: tr("Conferma eliminazione"),
+                    description: tr(
+                      "Le categorie collegate a sottocategorie o movimenti non vengono eliminate: riassegna prima i dati collegati.",
+                    ),
+                    isDeleting: busy,
+                    onCancel: () => setConfirmingDelete(false),
+                    onConfirm: () => void onDelete(),
+                  }}
+                />
               )}
             </>
           )}

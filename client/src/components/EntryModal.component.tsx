@@ -24,7 +24,6 @@ import {
   Layers3,
   Save,
   Shapes,
-  Trash2,
   X,
 } from "lucide-react";
 import { createPortal } from "react-dom";
@@ -37,7 +36,7 @@ import Modal from "./Modal.component";
 import Button from "./Button.component";
 import IconButton from "./IconButton.component";
 import ChoiceList from "./ChoiceList.component";
-import InlineDeleteConfirm from "./InlineDeleteConfirm.component";
+import DangerZone from "./DangerZone.component";
 import "../styles/v2/Compose.styles.css";
 import "../styles/v2/Expenses.styles.css";
 import "../styles/EntryWizard.styles.css";
@@ -275,6 +274,13 @@ export default function EntryModal({
         ref={amountRef}
         placeholder={numberFormatter(locale(), { minimumFractionDigits: 2 }).format(0)}
         value={form.amount}
+        // Full screen: the field is as wide as the figure, so the currency sits
+        // right beside it (Safari has no field-sizing yet).
+        style={
+          fullScreen && !editing
+            ? { width: `${Math.max((form.amount || "0,00").length, 1) + 0.2}ch` }
+            : undefined
+        }
         disabled={busy}
         aria-invalid={Boolean(error) || undefined}
         onChange={(event) => {
@@ -494,18 +500,6 @@ export default function EntryModal({
         onClose={onClose}
         footer={
           <div className="modal-record-actions flex w-full flex-col gap-3">
-            {confirmingDelete && onDelete && (
-              <InlineDeleteConfirm
-                title={tr(form.kind === "expense" ? "Elimina spesa" : "Elimina entrata")}
-                message={tr("Il movimento verrà eliminato definitivamente.")}
-                confirmLabel={tr("Elimina")}
-                deletingLabel={tr("Eliminazione…")}
-                cancelLabel={tr("Annulla")}
-                isDeleting={busy}
-                onCancel={() => setConfirmingDelete(false)}
-                onConfirm={() => void onDelete()}
-              />
-            )}
             {view !== "form" ? (
               <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:gap-3">
                 <Button variant="secondary" disabled={busy} onClick={() => setView("form")}>
@@ -516,17 +510,6 @@ export default function EntryModal({
             ) : (
               // Same footer as the note details of Alice & Kevin.
               <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:gap-3">
-                {onDelete && (
-                  <Button
-                    variant="danger-outline"
-                    className="mr-auto"
-                    disabled={busy}
-                    onClick={() => setConfirmingDelete(true)}
-                  >
-                    <Trash2 size={17} strokeWidth={2} />
-                    <span>{tr("Elimina")}</span>
-                  </Button>
-                )}
                 <Button variant="secondary" disabled={busy} onClick={onClose}>
                   <X size={17} strokeWidth={2} />
                   <span>{tr("Annulla")}</span>
@@ -568,6 +551,22 @@ export default function EntryModal({
                 </div>
               </div>
               {detailsGroup}
+              {onDelete && (
+                <DangerZone
+                  title={tr(form.kind === "expense" ? "Elimina spesa" : "Elimina entrata")}
+                  description={tr("Elimina definitivamente questo movimento.")}
+                  disabled={busy}
+                  onDelete={() => setConfirmingDelete(true)}
+                  confirm={{
+                    isOpen: confirmingDelete,
+                    title: tr("Conferma eliminazione"),
+                    description: tr("Il movimento verrà eliminato definitivamente."),
+                    isDeleting: busy,
+                    onCancel: () => setConfirmingDelete(false),
+                    onConfirm: () => void onDelete(),
+                  }}
+                />
+              )}
             </>
           )}
           {errorNote}
@@ -643,7 +642,8 @@ export default function EntryModal({
   const progress = step > 0 && (
     <div className="et-wizard__progress">
       <div
-        className="ios-compose__steps"
+        className="ios-compose__steps et-step-dots"
+        style={{ "--step-color": KIND_COLOR[form.kind] } as CSSProperties}
         role="progressbar"
         aria-label={tr("Passaggi del movimento")}
         aria-valuemin={1}
@@ -941,6 +941,18 @@ export default function EntryModal({
             <button type="submit" form="entry-wizard" className="et-live__save" disabled={!canSave}>
               <Check size={21} strokeWidth={2.8} aria-hidden="true" />
               <span>{saveLabel}</span>
+            </button>
+          ) : view !== "form" ? (
+            // A list opened from the last step (currency, category…): a clear
+            // way back to the amount, in the thumb zone.
+            <button
+              type="button"
+              className="et-live__back"
+              disabled={busy}
+              onClick={() => setView("form")}
+            >
+              <ChevronLeft size={20} strokeWidth={2.6} aria-hidden="true" />
+              <span>{tr("Indietro")}</span>
             </button>
           ) : null}
         </div>

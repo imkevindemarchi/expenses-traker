@@ -1,6 +1,6 @@
 import { type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Layers3, Plus, Shapes, Trash2 } from "lucide-react";
+import { ChevronRight, FolderPlus, Layers3, Plus, Shapes, Trash2 } from "lucide-react";
 import Header from "../components/Header.component";
 import FloatingButton from "../components/FloatingButton.component";
 import EmptyState from "../components/EmptyState.component";
@@ -20,6 +20,7 @@ export default function ManagementPage({
   subcategoriesByCategory,
   loading,
   onCreateCategory,
+  onCreate,
   onEditCategory,
   onCreateSubcategory,
   onEditSubcategory,
@@ -29,6 +30,8 @@ export default function ManagementPage({
   subcategoriesByCategory: Map<string, Subcategory[]>;
   loading: boolean;
   onCreateCategory: () => void;
+  /** A new subcategory, its main category chosen in the sheet. */
+  onCreate: () => void;
   onEditCategory: (category: Category) => void;
   onCreateSubcategory: (category: Category) => void;
   onEditSubcategory: (subcategory: Subcategory, category: Category) => void;
@@ -144,8 +147,16 @@ export default function ManagementPage({
         <FloatingButton
           alwaysVisibleOnMobile
           ariaLabel={tr("Nuova categoria")}
-          icon={<Plus size={28} />}
+          title={tr("Nuova categoria")}
+          icon={<FolderPlus size={26} />}
           onClick={onCreateCategory}
+        />
+        <FloatingButton
+          alwaysVisibleOnMobile
+          ariaLabel={tr("Nuova sottocategoria")}
+          title={tr("Nuova sottocategoria")}
+          icon={<Plus size={28} />}
+          onClick={onCreate}
         />
       </div>
     </main>

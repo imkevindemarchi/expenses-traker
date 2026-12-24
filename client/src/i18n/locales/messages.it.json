@@ -300,5 +300,10 @@
   "Tocca una sottocategoria per continuare": "Tocca una sottocategoria per continuare",
   "Salva spesa": "Salva spesa",
   "Salva entrata": "Salva entrata",
-  "Chiudi": "Chiudi"
+  "Chiudi": "Chiudi",
+  "Elimina definitivamente": "Elimina definitivamente",
+  "Elimina definitivamente questo movimento.": "Elimina definitivamente questo movimento.",
+  "Elimina definitivamente questa categoria.": "Elimina definitivamente questa categoria.",
+  "Elimina definitivamente questa sottocategoria.": "Elimina definitivamente questa sottocategoria.",
+  "Conferma eliminazione": "Conferma eliminazione"
 }
