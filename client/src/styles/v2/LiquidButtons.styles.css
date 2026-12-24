@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Liquid Glass buttons — one look in every app, as in iOS:
+   - main action: a solid capsule in the app colour (--lg-button, in Tokens)
+     with a fine darker outline and a light rim at the top and bottom;
+   - secondary, destructive and round icon buttons: translucent glass, the
+     content shows through.
+   Same file in Alice & Kevin, Expenses Traker and Gym Traker. Loaded after the
+   design layers; screens with their own buttons reuse the --lb-* properties.
+   ========================================================================== */
+:root {
+  --lb-color: var(--lg-button);
+  --lb-height: 54px;
+}
+:root,
+[data-theme="light"] {
+  --lb-glass: rgb(
+    255 255 255 / calc(58% + 24% * var(--lg-frost-t, 0) - 24% * var(--lg-clear-t, 0))
+  );
+  --lb-glass-shadow:
+    inset 0 0 0 0.75px rgb(0 0 0 / 17%), inset 0 2px 2px -0.5px #fff,
+    inset 0 -6px 10px -6px rgb(255 255 255 / 90%), 0 8px 20px -6px rgb(0 0 0 / 14%);
+  --lb-glass-label: #111113;
+  --lb-glass-danger: #c9251b;
+}
+[data-theme="dark"] {
+  --lb-glass: rgb(58 58 62 / calc(50% + 30% * var(--lg-frost-t, 0) - 20% * var(--lg-clear-t, 0)));
+  --lb-glass-shadow:
+    inset 0 0 0 0.75px rgb(255 255 255 / 16%), inset 0 1.25px 0.5px -0.25px rgb(255 255 255 / 42%),
+    inset 0 -1.25px 0.5px -0.25px rgb(255 255 255 / 20%), 0 8px 20px -6px rgb(0 0 0 / 50%);
+  --lb-glass-label: #f5f5f7;
+  --lb-glass-danger: #ff6b61;
+}
+/* Declared on the button itself, so it follows its own --lb-color. */
+button,
+a {
+  --lb-tinted-shadow:
+    inset 0 0 0 0.75px color-mix(in srgb, var(--lb-color) 80%, #000),
+    inset 0 1.75px 1px -0.5px color-mix(in srgb, var(--lb-color) 45%, #fff),
+    inset 0 -1.75px 1px -0.5px color-mix(in srgb, var(--lb-color) 45%, #fff),
+    0 8px 18px -8px rgb(0 0 0 / 22%);
+}
+
+/* ---------- Capsules ---------- */
+html .ios-button {
+  min-height: var(--lb-height) !important;
+}
+html .ios-button:active:not(:disabled) {
+  opacity: 1;
+  filter: brightness(1.08);
+}
+html .ios-button:disabled {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  html .ios-button:hover:not(:disabled) {
+    opacity: 1;
+    filter: brightness(1.05);
+  }
+}
+@media (min-width: 768px) {
+  html .ios-button {
+    min-height: 44px !important;
+  }
+}
+html .ios-button[data-variant="danger"],
+html button[data-ui-button].bg-red-500 {
+  --lb-color: #d92d23;
+}
+html .ios-button.ios-button:is([data-variant="primary"], [data-variant="danger"]),
+html button[data-ui-button][class].bg-primary,
+html button[data-ui-button][class].bg-red-500 {
+  background-color: var(--lb-color) !important;
+  background-image: none !important;
+  box-shadow: var(--lb-tinted-shadow) !important;
+  color: #fff !important;
+}
+html .ios-button.ios-button:is([data-variant="secondary"], [data-variant="danger-outline"]) {
+  background-color: var(--lb-glass) !important;
+  -webkit-backdrop-filter: blur(5px) saturate(180%) !important;
+  backdrop-filter: blur(5px) saturate(180%) !important;
+  box-shadow: var(--lb-glass-shadow) !important;
+  color: var(--lb-glass-label) !important;
+}
+html .ios-button.ios-button[data-variant="danger-outline"] {
+  color: var(--lb-glass-danger) !important;
+}
+/* Sign-in. */
+html .auth-button {
+  background: var(--lb-color);
+  box-shadow: var(--lb-tinted-shadow);
+}
+
+/* ---------- Round icon buttons ---------- */
+.icon-button:not([data-icon-size="compact"]),
+.icon-button:not([data-icon-size="compact"]):hover:not(:disabled) {
+  background-color: var(--lb-glass) !important;
+  box-shadow: var(--lb-glass-shadow) !important;
+}
+.icon-button:not([data-icon-size="compact"]) {
+  -webkit-backdrop-filter: blur(5px) saturate(180%);
+  backdrop-filter: blur(5px) saturate(180%);
+  color: var(--lb-glass-label) !important;
+}
+.icon-button[data-icon-variant="danger"]:not([data-icon-size="compact"]) {
+  background-color: var(--lb-glass) !important;
+  color: var(--lb-glass-danger) !important;
+}
+.icon-button[data-icon-variant="success"]:not([data-icon-size="compact"]) {
+  background-color: var(--lb-glass) !important;
+  color: var(--color-success) !important;
+}
+html .et-period__step {
+  background: var(--lb-glass);
+  box-shadow: var(--lb-glass-shadow);
+  color: var(--lb-glass-label);
+}
+
+/* ---------- Floating actions: "back" in glass, save / confirm tinted ---------- */
+html[data-theme]
+  body
+  :is(.mobile-floating-actions, .floating-actions)
+  .floating-month-button.floating-month-button[data-nav-back] {
+  border: 0 !important;
+  background-color: var(--lb-glass) !important;
+  background-image: none !important;
+  box-shadow: var(--lb-glass-shadow) !important;
+}
+html[data-theme]
+  body
+  :is(.mobile-floating-actions, .floating-actions)
+  .floating-month-button.floating-month-button:is([type="submit"], [data-primary]):not(
+    [data-nav-back]
+  ) {
+  background-color: var(--lb-color) !important;
+  background-image: none !important;
+  box-shadow: var(--lb-tinted-shadow) !important;
+}

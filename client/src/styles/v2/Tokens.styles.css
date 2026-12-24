@@ -14,6 +14,8 @@
   --lg-tint: #2eb82e;
   --lg-tint-strong: #249624;
   --lg-tint-soft: color-mix(in srgb, var(--lg-tint) 14%, transparent);
+  /* Main buttons: always the app's main colour. */
+  --lg-button: var(--lg-tint-fill);
 
   /* Geometry: concentric radii, capsules everywhere controls float. */
   --lg-radius-xs: 12px;

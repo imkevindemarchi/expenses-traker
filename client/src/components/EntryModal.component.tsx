@@ -743,6 +743,7 @@ export default function EntryModal({
           hideHeader
           advance
           layout="tiles"
+          searchPosition={fullScreen ? "bottom" : "top"}
           choices={categoryChoices}
           value={form.category}
           searchPlaceholder={tr("Cerca categoria…")}
@@ -761,7 +762,8 @@ export default function EntryModal({
           title={tr("Sottocategoria")}
           hideHeader
           advance
-          layout="tiles"
+          layout={fullScreen ? "list" : "tiles"}
+          searchPosition={fullScreen ? "bottom" : "top"}
           choices={subcategoryChoices}
           value={form.subcategory}
           searchPlaceholder={tr("Cerca sottocategoria…")}
@@ -832,14 +834,9 @@ export default function EntryModal({
       </Modal>
     );
 
-  // The session takes the colour of what is being recorded, like a workout
-  // takes the colour of its muscle group.
-  const accent =
-    step === 0
-      ? undefined
-      : step > 1 && selectedCategory
-        ? selectedCategory.color
-        : KIND_COLOR[form.kind];
+  // The session takes the colour of the kind being recorded (expense or
+  // income) and keeps it through every step, whatever category is chosen.
+  const accent = step === 0 ? undefined : KIND_COLOR[form.kind];
   const onLiveKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape" && !busy) {
       event.stopPropagation();
@@ -894,8 +891,27 @@ export default function EntryModal({
             <span aria-hidden="true" />
           )}
           <div className="et-live__heading">
-            <h2 id={liveTitleId}>{heading}</h2>
-            {stepCount && <p>{stepCount}</p>}
+            <div className="et-live__title">
+              <h2 id={liveTitleId}>{heading}</h2>
+              {step > 0 && (
+                <span
+                  className="et-live__dots"
+                  role="progressbar"
+                  aria-label={tr("Passaggi del movimento")}
+                  aria-valuemin={1}
+                  aria-valuemax={steps.length}
+                  aria-valuenow={step + 1}
+                  aria-valuetext={stepCount}
+                >
+                  {steps.map((label, index) => (
+                    <span
+                      key={label}
+                      data-state={index < step ? "done" : index === step ? "current" : undefined}
+                    />
+                  ))}
+                </span>
+              )}
+            </div>
           </div>
           <IconButton
             className="et-live__bar-button"
@@ -907,7 +923,7 @@ export default function EntryModal({
           </IconButton>
         </header>
 
-        {progress}
+        {step > 0 && trail}
 
         <form
           id="entry-wizard"
@@ -923,12 +939,10 @@ export default function EntryModal({
         <div className="et-live__action">
           {saving ? (
             <button type="submit" form="entry-wizard" className="et-live__save" disabled={!canSave}>
-              <Check size={24} strokeWidth={3} aria-hidden="true" />
+              <Check size={21} strokeWidth={2.8} aria-hidden="true" />
               <span>{saveLabel}</span>
             </button>
-          ) : (
-            hint && <p className="et-step-hint">{hint}</p>
-          )}
+          ) : null}
         </div>
       </div>
     </div>,

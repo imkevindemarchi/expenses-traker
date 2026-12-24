@@ -469,3 +469,634 @@ html:has(.et-live) {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Category and subcategory cards (direction "C · Vetro con alone"): white
+   glass cards, the colour of the category only as a faint glow in the corner
+   and on the icon. A chosen card gets a ring and a check in its colour.
+   ========================================================================== */
+.et-wizard .ios-choice-tile {
+  min-height: 124px;
+  padding: 16px;
+  border: 0.5px solid var(--lg-card-edge);
+  border-radius: 26px;
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in srgb, var(--tile-color) 12%, transparent) 0%,
+      transparent 60%
+    ),
+    var(--lg-card);
+  box-shadow: var(--lg-card-shadow);
+}
+.et-wizard .ios-choice-tile[aria-selected="true"] {
+  box-shadow:
+    inset 0 0 0 2px var(--tile-color),
+    var(--lg-card-shadow);
+}
+@media (hover: hover) {
+  .et-wizard .ios-choice-tile:hover:not(:disabled) {
+    background:
+      radial-gradient(
+        120% 90% at 0% 0%,
+        color-mix(in srgb, var(--tile-color) 18%, transparent) 0%,
+        transparent 65%
+      ),
+      var(--lg-card);
+  }
+}
+.et-wizard .ios-choice-tile__icon {
+  border-radius: 14px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--tile-color) 75%, #fff) 0%,
+    var(--tile-color) 100%
+  );
+  box-shadow:
+    0 10px 20px -12px var(--tile-color),
+    inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+/* No chevron on every card: only the chosen one shows its check. */
+.et-wizard .ios-choice-tile:not([aria-selected="true"]) .ios-choice-tile__go {
+  visibility: hidden;
+}
+.et-wizard .ios-choice-tile[aria-selected="true"] .ios-choice-tile__go {
+  background: var(--tile-color);
+  color: #fff;
+}
+
+/* ==========================================================================
+   Full screen, redesign (page "Redesign tutto schermo" of the mockups):
+   floating Liquid Glass controls over the content, a large title, the
+   choices made as a quiet line under it, the search and the main action
+   floating at the bottom.
+   ========================================================================== */
+.et-live {
+  background:
+    radial-gradient(
+      80% 45% at 15% 0%,
+      color-mix(in srgb, var(--row-color, var(--lg-tint)) 20%, transparent) 0,
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 40% at 100% 18%,
+      color-mix(in srgb, var(--row-color, var(--lg-tint)) 16%, transparent) 0,
+      transparent 70%
+    ),
+    var(--lg-bg);
+}
+.et-live__inner {
+  gap: 18px;
+}
+.et-live__bar-button.icon-button {
+  border: 0;
+  background: var(--lb-glass, var(--lg-glass-fill-strong));
+  -webkit-backdrop-filter: blur(5px) saturate(180%);
+  backdrop-filter: blur(5px) saturate(180%);
+  box-shadow: var(--lb-glass-shadow, var(--lg-glass-shadow));
+  color: var(--lb-glass-label, var(--lg-label));
+}
+
+/* Title and steps in one glass capsule, like an iOS 26 navigation bar. */
+.et-live__heading {
+  justify-items: center;
+}
+.et-live__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--lg-radius-pill);
+  background: var(--lb-glass, var(--lg-glass-fill-strong));
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--lb-glass-shadow, var(--lg-glass-shadow));
+}
+.et-live__heading .et-live__title h2 {
+  font-size: 15px;
+}
+.et-live__dots {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.et-live__dots > span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--lg-radius-pill);
+  background: var(--lg-label-3);
+  transition:
+    width 300ms var(--lg-spring, ease),
+    background-color 300ms ease;
+}
+.et-live__dots > span[data-state] {
+  background: var(--row-color, var(--lg-tint));
+}
+.et-live__dots > span[data-state="current"] {
+  width: 18px;
+}
+
+/* Large title. */
+.et-live .et-step-title {
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* The choices made: a quiet line of links (dot · name ›). */
+.et-live .et-trail {
+  gap: 2px 4px;
+  margin: -4px 0 -6px;
+  padding: 0 4px;
+}
+.et-live .et-trail__chip {
+  min-height: 30px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--lg-label-2);
+  font-size: 15px;
+  font-weight: 500;
+}
+.et-live .et-trail__chip + .et-trail__chip::before {
+  content: "›";
+  margin-right: 4px;
+  color: var(--lg-label-3);
+}
+.et-live .et-trail__icon {
+  width: 8px;
+  height: 8px;
+  background: var(--chip-color);
+}
+.et-live .et-trail__icon svg,
+.et-live .et-trail__glyph,
+.et-live .et-trail__next {
+  display: none;
+}
+.et-live .et-trail__dot {
+  width: 8px;
+  height: 8px;
+  margin-left: 0;
+}
+
+/* First step: the question on top, both choices in one glass group at the
+   bottom, in the thumb zone. */
+.et-live .et-kind-hero {
+  justify-items: start;
+  align-self: start;
+  padding: 0 4px;
+  text-align: left;
+}
+.et-live .et-kind-hero__glyph {
+  display: none;
+}
+.et-live .et-kind-hero .et-step-title {
+  text-align: left;
+}
+.et-live .et-kind-hero p {
+  font-size: 17px;
+  line-height: 22px;
+}
+.et-live .et-kind-rows {
+  align-self: end;
+  gap: 0;
+  margin-bottom: 18px;
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--lb-glass, var(--lg-glass-fill-strong));
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--lb-glass-shadow, var(--lg-glass-shadow));
+}
+.et-live .et-kind-row {
+  position: relative;
+  min-height: 84px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.et-live .et-kind-row + .et-kind-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 86px;
+  border-top: 0.5px solid var(--lg-separator);
+}
+.et-live .et-kind-row[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--kind-color) 8%, transparent);
+  box-shadow: none;
+}
+.et-live .et-kind-row__copy strong {
+  font-size: 20px;
+}
+.et-live .et-kind-row__copy span {
+  font-size: 15px;
+}
+.et-live .et-kind-row__go {
+  background: none;
+}
+
+/* Subcategories: one grouped list, the chosen row with a check. */
+.et-live .ios-compose__list {
+  border-radius: 26px;
+  background: var(--lg-card);
+  box-shadow: var(--lg-card-shadow);
+}
+.et-live .ios-compose__row {
+  min-height: 56px;
+}
+.et-live .ios-compose__icon {
+  background: color-mix(in srgb, var(--row-color, var(--lg-tint)) 16%, transparent);
+  color: var(--row-color, var(--lg-tint));
+}
+.et-live .ios-compose__check {
+  color: var(--row-color, var(--lg-tint));
+}
+
+/* Search floating at the bottom, over a fade of the page. */
+.et-live .et-choice-search {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: 6px -4px -8px;
+  padding: 18px 4px 8px;
+  background: linear-gradient(to top, var(--lg-bg) 35%, transparent);
+}
+.et-live .et-choice-search .lg-field__control {
+  min-height: 50px;
+  border-radius: var(--lg-radius-pill) !important;
+}
+
+/* Amount: the big figure, straight on the background. */
+.et-live .et-amount {
+  padding: 14px 8px 4px;
+  background: transparent;
+}
+.et-live .et-amount input {
+  font-size: clamp(56px, 19vw, 80px);
+  letter-spacing: -0.03em;
+}
+
+/* Main action: the shared Liquid Glass capsule, in the app colour. */
+.et-live__action {
+  margin: 0 0 2px;
+}
+.et-live__save {
+  min-height: calc(var(--lb-height, 54px) + 4px);
+  background: var(--lb-color, var(--lg-tint));
+  box-shadow: var(--lb-tinted-shadow);
+  font-size: 18px;
+  font-weight: 700;
+}
+.et-live__save:focus-visible {
+  outline-color: color-mix(in srgb, var(--lb-color, var(--lg-tint)) 50%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .et-live__dots > span {
+    transition: none;
+  }
+}
+.et-live__body[data-step="0"] .et-kind-hero {
+  align-self: start;
+}
+/* Categories and subcategories: the list fills the screen, so the search
+   rests at the bottom even when the list is short. */
+.et-live__body:is([data-step="1"], [data-step="2"]) {
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+}
+.et-live__body:is([data-step="1"], [data-step="2"]) > .ios-compose__group {
+  display: flex;
+  flex-direction: column;
+}
+.et-live__body:is([data-step="1"], [data-step="2"]) .et-choice-search {
+  margin-top: auto;
+}
+/* The currency sits beside the figure, as on an iOS payment screen. */
+@supports (field-sizing: content) {
+  .et-live .et-amount {
+    justify-content: center;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .et-live .et-amount input {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 3ch;
+    max-width: 100%;
+    field-sizing: content;
+  }
+}
+.et-live__body:is([data-step="1"], [data-step="2"]) .et-choice-search {
+  margin: auto 0 0;
+}
+/* Search: no backing box (its flat colour showed as a grey rectangle on the
+   tinted background) and a short shadow that fits inside the scroller, which
+   clipped the shared field shadow square at the sides and bottom. */
+.et-live .et-choice-search {
+  padding: 0 6px 12px;
+  background: none;
+}
+.et-live .et-choice-search .lg-field__control {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 4px 12px -8px rgb(0 0 0 / 0.28) !important;
+}
+
+/* First step: the question on top, the expense / income choice in the
+   middle of the screen. */
+.et-live__body[data-step="0"] {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.et-live .et-kind-rows {
+  align-self: center;
+  margin-bottom: 6vh;
+}
+
+/* ==========================================================================
+   Category cards, second pass: a soft wash of the category colour from the
+   top, a large faded disc in the corner (like an iOS widget), a solid icon,
+   and a gentle press. The chosen card is filled a little more, with a ring.
+   ========================================================================== */
+.et-wizard .ios-choice-tile {
+  --tile-tint: var(--tile-color, var(--row-color, var(--lg-tint)));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 10px;
+  min-height: 116px;
+  padding: 14px 14px 13px;
+  border: 0.5px solid color-mix(in srgb, var(--tile-tint) 18%, var(--lg-card-edge));
+  border-radius: 24px;
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--tile-tint) 13%, transparent) 0%,
+      transparent 62%
+    ),
+    var(--lg-card);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.55) inset,
+    0 10px 24px -18px color-mix(in srgb, var(--tile-tint) 70%, #000);
+  transition:
+    transform 0.25s var(--lg-spring, ease),
+    box-shadow 0.25s var(--lg-ease, ease);
+}
+.et-wizard .ios-choice-tile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -34px;
+  bottom: -44px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    color-mix(in srgb, var(--tile-tint) 22%, transparent) 0%,
+    color-mix(in srgb, var(--tile-tint) 6%, transparent) 70%
+  );
+  pointer-events: none;
+}
+.et-wizard .ios-choice-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.et-wizard .ios-choice-tile[aria-selected="true"] {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--tile-tint) 22%, transparent) 0%,
+      color-mix(in srgb, var(--tile-tint) 6%, transparent) 70%
+    ),
+    var(--lg-card);
+  box-shadow:
+    inset 0 0 0 2px var(--tile-tint),
+    0 12px 26px -16px var(--tile-tint);
+}
+@media (hover: hover) {
+  .et-wizard .ios-choice-tile:hover:not(:disabled) {
+    background:
+      linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--tile-tint) 18%, transparent) 0%,
+        transparent 70%
+      ),
+      var(--lg-card);
+  }
+}
+.et-wizard .ios-choice-tile__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--tile-tint) 70%, #fff) 0%,
+    var(--tile-tint) 85%
+  );
+  color: #fff;
+  box-shadow:
+    0 8px 16px -10px var(--tile-tint),
+    inset 0 1px 0 rgb(255 255 255 / 40%);
+}
+.et-wizard .ios-choice-tile__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.et-wizard .ios-choice-tile__copy strong {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.et-wizard .ios-choice-tile__copy span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--lg-label-2);
+  font-size: 13px;
+  line-height: 17px;
+}
+[data-theme="dark"] .et-wizard .ios-choice-tile:not([aria-selected="true"]) {
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.06) inset,
+    0 10px 24px -18px rgb(0 0 0 / 0.8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .et-wizard .ios-choice-tile {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   First step, second pass: expense and income as two large cards side by
+   side, filled with their colour like an Apple Wallet card: a glass disc
+   with the arrow at the top, the name large at the bottom, a soft sheen.
+   ========================================================================== */
+.et-live .et-kind-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.et-live .et-kind-row {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 0;
+  aspect-ratio: 0.82;
+  max-height: 260px;
+  padding: 16px;
+  border: 0;
+  border-radius: 30px;
+  background:
+    radial-gradient(
+      120% 70% at 0% 0%,
+      rgb(255 255 255 / 0.32) 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--kind-color) 78%, #fff) 0%,
+      var(--kind-color) 48%,
+      color-mix(in srgb, var(--kind-color) 72%, #000) 100%
+    );
+  color: #fff;
+  text-align: left;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.25),
+    0 18px 34px -20px var(--kind-color);
+  transition:
+    transform 0.3s var(--lg-spring, ease),
+    box-shadow 0.3s var(--lg-ease, ease);
+}
+.et-live .et-kind-row + .et-kind-row::before {
+  content: none;
+}
+/* A soft light in the bottom corner. */
+.et-live .et-kind-row::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -38px;
+  bottom: -38px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.18) 0%, transparent 68%);
+  pointer-events: none;
+}
+.et-live .et-kind-row:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.et-live .et-kind-row[aria-pressed="true"] {
+  background:
+    radial-gradient(
+      120% 70% at 0% 0%,
+      rgb(255 255 255 / 0.32) 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--kind-color) 78%, #fff) 0%,
+      var(--kind-color) 48%,
+      color-mix(in srgb, var(--kind-color) 72%, #000) 100%
+    );
+  box-shadow:
+    inset 0 0 0 2.5px rgb(255 255 255 / 0.85),
+    0 18px 34px -18px var(--kind-color);
+}
+.et-live .et-kind-row__icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.22);
+  color: #fff;
+  -webkit-backdrop-filter: blur(6px) saturate(160%);
+  backdrop-filter: blur(6px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 6px 14px -8px rgb(0 0 0 / 0.35);
+}
+.et-live .et-kind-row__copy {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+}
+.et-live .et-kind-row__copy strong {
+  color: #fff;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.et-live .et-kind-row__copy span {
+  color: rgb(255 255 255 / 0.86);
+  font-size: 14px;
+  line-height: 18px;
+}
+.et-live .et-kind-row__go {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+.et-live .et-kind-row[aria-pressed="true"] .et-kind-row__go {
+  background: #fff;
+  color: var(--kind-color);
+}
+@media (prefers-reduced-motion: reduce) {
+  .et-live .et-kind-row {
+    transition: none;
+  }
+}
+/* Room for the card shadows inside the scroller, so they are not cut. */
+.et-live .et-kind-rows {
+  padding: 0 6px 16px;
+}
+.et-live .et-kind-row {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.25),
+    0 16px 24px -18px var(--kind-color);
+}
+/* The save button follows the kind too (red for an expense, green for an
+   income), a little deeper so the white label stays readable. */
+.et-live__save {
+  --save-color: color-mix(in srgb, var(--row-color, var(--lb-color)) 80%, #000);
+  background: var(--save-color);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 14px 28px -16px var(--save-color);
+}
+.et-live__save:focus-visible {
+  outline-color: color-mix(in srgb, var(--save-color) 50%, transparent);
+}
