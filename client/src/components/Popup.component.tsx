@@ -22,6 +22,7 @@ import {
   isActivitySettling,
   subscribeActivity,
 } from "../utils/activity.util";
+import { followToastPosition } from "../utils/toast-position.util";
 
 // types
 type TPopupType = "success" | "warning" | "error" | "activity";
@@ -60,11 +61,12 @@ const EXIT_MS = 220;
 const getActivityPhase = () => getActivity().phase;
 
 /**
- * The snackbar of the three apps, as an iOS 27 banner: a Liquid Glass capsule
- * that drops in at the top centre (clear of the tab bar, the dock, the
- * floating buttons and the main actions at the bottom), with the coloured
- * glyph of its kind, a title and the message. Swipe it up or tap × to dismiss;
- * it stays while touched. While a change is being saved it shows "Saving…"
+ * The snackbar of the three apps: a compact Liquid Glass capsule that opens in
+ * the navigation row, in the free space between "back" and the actions, so it
+ * never covers a floating button (utils/toast-position.util.ts). It shows the
+ * coloured glyph of its kind and the message; the generic title ("Done") is
+ * only read aloud. Tap it, swipe it up or press × (mouse) to dismiss; it stays
+ * while touched. While a change is being saved it shows "Saving…"
  * (ActivitySnackbar); the result then takes the same place without a new
  * drop-in, and a new save closes the previous message.
  */
@@ -80,11 +82,18 @@ const Popup: FC<IProps> = ({ popup, isClosing: externallyClosing, autoCloseMs, o
   const activityPhase = useSyncExternalStore(subscribeActivity, getActivityPhase);
   const previousActivityPhase = useRef(activityPhase);
   const touchStartY = useRef<number | null>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const toastRef = useRef<HTMLDivElement>(null);
   const closeCallback = useRef(onClose);
   useLayoutEffect(() => {
     closeCallback.current = onClose;
   }, [onClose]);
   const isClosing = externallyClosing || locallyClosing;
+
+  useLayoutEffect(() => {
+    if (!shellRef.current || !toastRef.current) return;
+    return followToastPosition(shellRef.current, toastRef.current);
+  }, []);
 
   useLayoutEffect(() => {
     if (isHandoff) handOffActivity();
@@ -160,13 +169,15 @@ const Popup: FC<IProps> = ({ popup, isClosing: externallyClosing, autoCloseMs, o
   };
 
   return createPortal(
-    <div className="lg-toast-shell">
+    <div ref={shellRef} className="lg-toast-shell">
       <div
+        ref={toastRef}
         role={role}
         aria-live={isPolite ? "polite" : "assertive"}
         aria-atomic="true"
         aria-busy={isActivity || undefined}
         data-tone={popup.type}
+        data-titled={Boolean(popup.title) || undefined}
         data-closing={isClosing || undefined}
         data-dragging={isDragging || undefined}
         data-handoff={isHandoff || undefined}
@@ -174,13 +185,14 @@ const Popup: FC<IProps> = ({ popup, isClosing: externallyClosing, autoCloseMs, o
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchCancel}
+        onClick={requestClose}
         onMouseEnter={() => setIsHeld(true)}
         onMouseLeave={() => setIsHeld(false)}
         style={surfaceStyle}
         className="lg-toast"
       >
         <span className="lg-toast__icon" aria-hidden="true">
-          <Icon size={18} strokeWidth={2.4} />
+          <Icon size={16} strokeWidth={2.6} />
         </span>
         <div className="lg-toast__copy">
           <p className="lg-toast__title">{title}</p>

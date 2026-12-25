@@ -1,34 +1,39 @@
 /* ==========================================================================
    Snackbar — identical in Alice & Kevin, Expenses Traker and Gym Traker.
-   An iOS 27 banner: a Liquid Glass capsule at the top centre (never over the
-   tab bar, the search dock, the floating buttons or a main action at the
-   bottom), the coloured glyph of its kind, title and message.
+   A compact Liquid Glass capsule in the navigation row, in the free space
+   between "back" and the floating actions: it never covers a button. Place
+   and width (--toast-*) are measured by utils/toast-position.util.ts.
    ========================================================================== */
 .lg-toast-shell {
   position: fixed;
   z-index: 10000;
-  top: calc(var(--app-safe-top, env(safe-area-inset-top, 0px)) + 10px);
-  left: 50%;
-  width: min(calc(100vw - 24px), 440px);
-  translate: -50% 0;
+  inset: 0;
+  /* Top of the navigation row, read by the util. */
+  padding-top: calc(var(--app-safe-top, env(safe-area-inset-top, 0px)) + 8px);
   pointer-events: none;
 }
 @media (min-width: 768px) {
   .lg-toast-shell {
-    top: 18px;
+    padding-top: 18px;
   }
 }
 .lg-toast {
   --toast-tone: #30d158;
+  position: absolute;
+  top: var(--toast-top, 0);
+  left: var(--toast-left, 12px);
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 60px;
-  padding: 10px 10px 10px 12px;
+  gap: 9px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: var(--toast-max, calc(100vw - 24px));
+  min-height: 44px;
+  padding: 7px 16px 7px 8px;
   border: 0.5px solid var(--lg-glass-rim-low, rgb(255 255 255 / 35%));
-  border-radius: 28px;
-  background-color: var(--lg-glass-fill-strong, rgb(255 255 255 / 60%));
+  border-radius: 24px;
+  /* Fuller than the other glass: large page titles must not show through. */
+  background-color: color-mix(in srgb, var(--lg-bg, #f2f2f7) 88%, transparent);
   background-image: var(--lg-glass-specular, none);
   /* Literal values: Safari drops backdrop-filter declarations that use var(). */
   -webkit-backdrop-filter: blur(30px) saturate(190%);
@@ -39,7 +44,14 @@
     inset 0 1px 0.5px var(--lg-glass-rim, rgb(255 255 255 / 85%)),
     inset 0 0 0 0.5px var(--lg-glass-edge, rgb(0 0 0 / 6%));
   color: var(--lg-label, #1c1c1e);
-  font-family: var(--lg-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
+  font-family: var(
+    --lg-font,
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    system-ui,
+    sans-serif
+  );
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
@@ -47,6 +59,8 @@
   transition:
     translate 320ms var(--lg-spring, cubic-bezier(0.3, 1.15, 0.45, 1)),
     opacity 240ms ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   animation: lg-toast-in 560ms var(--lg-spring, cubic-bezier(0.3, 1.15, 0.45, 1)) both;
 }
 .lg-toast[data-tone="warning"] {
@@ -71,6 +85,13 @@
   to {
     rotate: 360deg;
   }
+}
+.lg-toast-shell[data-placed] .lg-toast:not([data-dragging]) {
+  transition:
+    top 320ms var(--lg-ease, ease-out),
+    left 320ms var(--lg-ease, ease-out),
+    translate 320ms var(--lg-spring, cubic-bezier(0.3, 1.15, 0.45, 1)),
+    opacity 240ms ease;
 }
 .lg-toast[data-dragging] {
   transition: none;
@@ -119,7 +140,7 @@
 @keyframes lg-toast-in {
   from {
     opacity: 0;
-    transform: translateY(-18px) scale(0.92);
+    transform: translateY(-10px) scale(0.7);
   }
   to {
     opacity: 1;
@@ -133,19 +154,18 @@
   }
   to {
     opacity: 0;
-    transform: translateY(-14px) scale(0.95);
+    transform: translateY(-8px) scale(0.8);
   }
 }
 .lg-toast__icon {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
   background: var(--toast-tone);
   color: #fff;
-  box-shadow: 0 6px 14px -6px var(--toast-tone);
 }
 .lg-toast__copy {
   display: grid;
@@ -157,8 +177,8 @@
   margin: 0;
   overflow: hidden;
   color: var(--lg-label, #1c1c1e);
-  font-size: 15px;
-  line-height: 20px;
+  font-size: 14px;
+  line-height: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;
@@ -168,12 +188,31 @@
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  color: var(--lg-label-2, rgb(60 60 67 / 72%));
+  color: var(--lg-label, #1c1c1e);
   font-size: 14px;
-  line-height: 19px;
+  line-height: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
+}
+/* A title chosen by the page stays above a lighter message. */
+.lg-toast[data-titled]:not([data-tone="activity"]) .lg-toast__message {
+  color: var(--lg-label-2, rgb(60 60 67 / 72%));
+  font-size: 13px;
+  font-weight: 500;
+}
+/* One line is enough: "Saving…" while it saves, then only the result. The
+   other line, and × on touch screens, stay for screen readers. */
+.lg-toast:not([data-titled]) .lg-toast__title,
+.lg-toast[data-tone="activity"] .lg-toast__message {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .lg-toast__close {
   display: grid;
@@ -192,6 +231,17 @@
     background-color 160ms ease,
     scale 320ms var(--lg-spring, cubic-bezier(0.3, 1.15, 0.45, 1));
 }
+@media not all and (hover: hover) and (pointer: fine) {
+  .lg-toast__close {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .lg-toast {
+    padding-right: 8px;
+  }
+}
 .lg-toast__close:active:not(:disabled) {
   scale: 0.88;
 }
@@ -206,6 +256,9 @@
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
+  .lg-toast-shell[data-placed] .lg-toast:not([data-dragging]) {
+    transition: none;
+  }
   .lg-toast,
   .lg-toast[data-closing],
   .lg-toast[data-handoff] .lg-toast__icon,
