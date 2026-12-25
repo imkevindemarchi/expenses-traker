@@ -184,7 +184,7 @@
   "Seleziona una categoria valida.": "Seleziona una categoria valida.",
   "Inserisci un importo tra 0,01 e 1.000.000, con massimo due decimali.": "Inserisci un importo tra 0,01 e 1.000.000, con massimo due decimali.",
   "Importo": "Importo",
-  "Continua": "Continua",
+  "Crea prima una sottocategoria dalla pagina Management.": "Crea prima una sottocategoria dalla pagina Gestione.",
   "Seleziona una sottocategoria.": "Seleziona una sottocategoria.",
   "Il database non è raggiungibile. Riprova tra poco.": "Il database non è raggiungibile. Riprova tra poco.",
   "{{count}} movimenti registrati_one": "{{count}} movimento registrato",

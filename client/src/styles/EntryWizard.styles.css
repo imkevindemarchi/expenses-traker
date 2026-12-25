@@ -91,6 +91,11 @@
   border-radius: var(--lg-radius-pill);
   background: var(--chip-color);
 }
+.et-trail__glyph {
+  flex: none;
+  margin-left: 4px;
+  color: var(--chip-color);
+}
 .et-trail__next {
   padding: 0 12px;
   border: 1px dashed color-mix(in srgb, var(--lg-label) 28%, transparent);
@@ -269,7 +274,7 @@ html:has(.et-live) {
   }
 }
 
-/* First step: the amount is the big figure of the screen. */
+/* Last step: the amount is the big figure of the screen. */
 :is(.et-live, .et-sheet) .et-amount {
   padding: 26px 18px 18px;
   border-radius: var(--lg-radius-lg);
@@ -420,6 +425,7 @@ html:has(.et-live) {
   margin-right: 4px;
   color: var(--lg-label-3);
 }
+.et-live .et-trail__glyph,
 .et-live .et-trail__next {
   display: none;
 }
@@ -429,7 +435,7 @@ html:has(.et-live) {
   margin-left: 0;
 }
 
-/* Subcategories: one grouped list, the chosen row with a check. */
+/* Grouped lists (the currency): the chosen row with a check. */
 .et-live .ios-compose__list {
   border-radius: 26px;
   background: var(--lg-card);
@@ -492,15 +498,15 @@ html:has(.et-live) {
 }
 /* Categories and subcategories: the list fills the screen, so the search
    rests at the bottom even when the list is short. */
-.et-live__body:is([data-step="1"], [data-step="2"]) {
+.et-live__body:is([data-step="0"], [data-step="1"]) {
   grid-template-rows: auto minmax(0, 1fr);
   align-content: stretch;
 }
-.et-live__body:is([data-step="1"], [data-step="2"]) > .ios-compose__group {
+.et-live__body:is([data-step="0"], [data-step="1"]) > .ios-compose__group {
   display: flex;
   flex-direction: column;
 }
-.et-live__body:is([data-step="1"], [data-step="2"]) .et-choice-search {
+.et-live__body:is([data-step="0"], [data-step="1"]) .et-choice-search {
   margin-top: auto;
 }
 /* The currency sits beside the figure, as on an iOS payment screen. */
@@ -518,7 +524,7 @@ html:has(.et-live) {
     field-sizing: content;
   }
 }
-.et-live__body:is([data-step="1"], [data-step="2"]) .et-choice-search {
+.et-live__body:is([data-step="0"], [data-step="1"]) .et-choice-search {
   margin: auto 0 0;
 }
 /* Search: no backing box (its flat colour showed as a grey rectangle on the
@@ -800,11 +806,14 @@ html:has(.et-live) {
   font-size: var(--amount-size);
 }
 
-/* Subcategories: the initial of the name in the tinted square of the rows. */
+/* Subcategories: the initial of the name, in their cards and rows. */
 .et-initial {
   font-size: 16px;
   line-height: 1;
   font-weight: 700;
+}
+.et-trail__glyph.et-initial {
+  font-size: 13px;
 }
 .et-wizard .ios-compose__icon {
   background: color-mix(in srgb, var(--row-color, var(--lg-tint)) 16%, transparent);
@@ -886,7 +895,7 @@ html:has(.et-live) {
   }
 }
 
-/* Amount step: "Continue" rests right above the open keyboard. */
+/* Amount step: "Save" rests right above the open keyboard. */
 .et-live {
   padding-bottom: max(16px, env(safe-area-inset-bottom, 0px), calc(var(--et-keyboard, 0px) + 10px));
 }

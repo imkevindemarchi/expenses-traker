@@ -184,7 +184,7 @@
   "Seleziona una categoria valida.": "Select a valid category.",
   "Inserisci un importo tra 0,01 e 1.000.000, con massimo due decimali.": "Enter an amount between 0.01 and 1,000,000 with up to two decimal places.",
   "Importo": "Amount",
-  "Continua": "Continue",
+  "Crea prima una sottocategoria dalla pagina Management.": "Create a subcategory in Management first.",
   "Seleziona una sottocategoria.": "Select a subcategory.",
   "Il database non è raggiungibile. Riprova tra poco.": "The database is unreachable. Please try again shortly.",
   "Tema": "Theme",
