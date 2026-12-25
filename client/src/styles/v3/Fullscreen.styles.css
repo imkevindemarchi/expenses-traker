@@ -444,6 +444,9 @@ button.fs-row:active {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+.fs-row__value[data-kind="expense"] {
+  color: var(--fs-expense);
+}
 .fs-row__value[data-kind="income"] {
   color: var(--fs-income);
 }
