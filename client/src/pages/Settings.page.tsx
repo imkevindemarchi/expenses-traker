@@ -156,11 +156,9 @@ export default function SettingsPage({
         setPasswordError(message);
       };
       if (!passwords.currentPassword) return fail("Inserisci la password attuale.");
-      if (
-        passwords.newPassword.length < 10 ||
-        new TextEncoder().encode(passwords.newPassword).length > 72
-      )
-        return fail("La password deve avere almeno 10 caratteri e non superare 72 byte.");
+      if (!passwords.newPassword) return fail("Inserisci la nuova password.");
+      if (new TextEncoder().encode(passwords.newPassword).length > 72)
+        return fail("La password è troppo lunga (massimo 72 byte).");
       if (passwords.newPassword !== passwords.confirmPassword)
         return fail("Le nuove password non coincidono.");
       if (passwords.newPassword === passwords.currentPassword)
@@ -429,9 +427,7 @@ export default function SettingsPage({
             </p>
           )}
           <p className="ios-group__footer">
-            {tr(
-              "Usa almeno 10 caratteri. Dopo il cambio, le altre sessioni dovranno accedere di nuovo.",
-            )}
+            {tr("Dopo il cambio, le altre sessioni dovranno accedere di nuovo.")}
           </p>
         </section>
 

@@ -10,12 +10,9 @@ export const passwordChangeInput = (body) => {
     Buffer.byteLength(currentPassword, "utf8") > 72
   )
     fail("Inserisci la password attuale.");
-  if (
-    typeof newPassword !== "string" ||
-    newPassword.length < 10 ||
-    Buffer.byteLength(newPassword, "utf8") > 72
-  )
-    fail("La password deve avere almeno 10 caratteri e non superare 72 byte.");
+  if (typeof newPassword !== "string" || !newPassword) fail("Inserisci la nuova password.");
+  if (Buffer.byteLength(newPassword, "utf8") > 72)
+    fail("La password è troppo lunga (massimo 72 byte).");
   if (newPassword !== confirmPassword) fail("Le nuove password non coincidono.");
   if (newPassword === currentPassword) fail("Scegli una password diversa da quella attuale.");
   return { currentPassword, newPassword };

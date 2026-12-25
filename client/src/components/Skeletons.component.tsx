@@ -432,9 +432,7 @@ export function SettingsSkeleton() {
       <GroupSkeleton
         titleWidth={100}
         rows={1}
-        footer={tr(
-          "Usa almeno 10 caratteri. Dopo il cambio, le altre sessioni dovranno accedere di nuovo.",
-        )}
+        footer={tr("Dopo il cambio, le altre sessioni dovranno accedere di nuovo.")}
       />
       <section className="ios-group">
         <div className="ios-group__head">

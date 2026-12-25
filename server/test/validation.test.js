@@ -37,6 +37,11 @@ test("tutti i filtri per record includono il proprietario", () => {
   assert.notDeepEqual(owned("user-a", id), owned("user-b", id));
   assert.throws(() => owned("user-a", { $ne: null }));
 });
+test("password di un solo carattere accettata in accesso e registrazione", () => {
+  const body = { name: "Test", email: "test@example.com", password: "a" };
+  assert.equal(credentials(body).password, "a");
+  assert.equal(credentials(body, true).password, "a");
+});
 test("password con limiti bcrypt, email normalizzata e login non autenticato", async () => {
   assert.equal(
     credentials({ email: " TEST@example.com ", password: "password-lunga" }).email,
@@ -44,6 +49,8 @@ test("password con limiti bcrypt, email normalizzata e login non autenticato", a
   );
   assert.throws(() => credentials({ email: "bad", password: "password-lunga" }));
   assert.throws(() => credentials({ email: "test@example.com", password: "é".repeat(40) }));
+  assert.throws(() => credentials({ email: "test@example.com", password: "" }));
+  assert.throws(() => credentials({ email: "test@example.com" }));
   let caught;
   await auth({ headers: {} }, {}, (error) => {
     caught = error;

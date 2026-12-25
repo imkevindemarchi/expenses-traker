@@ -8,7 +8,7 @@ const input = {
   newPassword: "new-password-456",
   confirmPassword: "new-password-456",
 };
-test("password changes validate confirmation, length, bcrypt byte limit and current password", () => {
+test("password changes validate confirmation, presence, bcrypt byte limit and current password", () => {
   assert.deepEqual(passwordChangeInput(input), {
     currentPassword: input.currentPassword,
     newPassword: input.newPassword,
@@ -16,8 +16,8 @@ test("password changes validate confirmation, length, bcrypt byte limit and curr
   for (const patch of [
     { currentPassword: "" },
     { currentPassword: 123 },
-    { newPassword: "short" },
-    { newPassword: "é".repeat(37) },
+    { newPassword: "", confirmPassword: "" },
+    { newPassword: "é".repeat(37), confirmPassword: "é".repeat(37) },
     { confirmPassword: "different" },
     { newPassword: input.currentPassword, confirmPassword: input.currentPassword },
   ]) {
@@ -26,6 +26,12 @@ test("password changes validate confirmation, length, bcrypt byte limit and curr
       (error) => error.status === 400,
     );
   }
+});
+test("password changes accept a one-character password", () => {
+  assert.equal(
+    passwordChangeInput({ ...input, newPassword: "a", confirmPassword: "a" }).newPassword,
+    "a",
+  );
 });
 test("password change checks the old hash, stores a new hash and invalidates earlier sessions", async () => {
   const account = {

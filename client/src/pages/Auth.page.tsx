@@ -47,8 +47,6 @@ export default function AuthPage({ onLogin }: { onLogin: (user: User) => void })
     )
       errors.email = "Inserisci un indirizzo email valido.";
     if (!form.password) errors.password = "Inserisci la password.";
-    else if (form.password.length < 10)
-      errors.password = "La password deve avere almeno 10 caratteri.";
     else if (new TextEncoder().encode(form.password).length > 72)
       errors.password = "La password è troppo lunga (massimo 72 byte).";
     setFieldErrors(errors);
@@ -99,9 +97,7 @@ export default function AuthPage({ onLogin }: { onLogin: (user: User) => void })
         <AuthGroup
           footnote={
             register
-              ? tr(
-                  "Almeno 10 caratteri. Le tue categorie iniziali saranno Lavoro, Extra e Necessità.",
-                )
+              ? tr("Le tue categorie iniziali saranno Lavoro, Extra e Necessità.")
               : undefined
           }
         >
@@ -151,7 +147,6 @@ export default function AuthPage({ onLogin }: { onLogin: (user: User) => void })
               label: showPassword ? tr("Nascondi password") : tr("Mostra password"),
               onClick: () => setShowPassword((value) => !value),
             }}
-            minLength={register ? 10 : undefined}
             enterKeyHint="go"
             required
             disabled={busy}

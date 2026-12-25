@@ -49,12 +49,9 @@ export const owned = (userId, id) => ({ user: userId, ...(id ? { _id: objectId(i
 export const credentials = (body, registration = false) => {
   const email = text(body.email, "Email", 254).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("Email non valida.");
-  if (
-    typeof body.password !== "string" ||
-    body.password.length < 10 ||
-    Buffer.byteLength(body.password, "utf8") > 72
-  )
-    fail("La password deve avere almeno 10 caratteri e non superare 72 byte.");
+  if (typeof body.password !== "string" || !body.password) fail("Inserisci la password.");
+  if (Buffer.byteLength(body.password, "utf8") > 72)
+    fail("La password è troppo lunga (massimo 72 byte).");
   return {
     email,
     password: body.password,
