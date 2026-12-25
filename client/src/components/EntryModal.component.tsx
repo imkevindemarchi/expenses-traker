@@ -185,7 +185,8 @@ export default function EntryModal({
     const viewport = window.visualViewport;
     if (!live || !viewport || !fullScreen || !amountStep) return;
     const measure = () => {
-      const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+      // From the session's own box: iOS may shrink innerHeight with the keyboard.
+      const covered = live.offsetHeight - viewport.height - viewport.offsetTop;
       live.style.setProperty("--et-keyboard", `${covered > 100 ? Math.round(covered) : 0}px`);
     };
     measure();
@@ -370,7 +371,8 @@ export default function EntryModal({
     </>
   );
 
-  /** A grouped row that opens one of the choices inside the sheet. */
+  /** A grouped row that opens one of the choices inside the sheet, or its step
+   *  for the category and subcategory of a new movement. */
   const choiceRow = (
     target: TView,
     label: string,
@@ -384,7 +386,10 @@ export default function EntryModal({
       className="ios-compose__row"
       style={{ "--row-color": color } as CSSProperties}
       disabled={busy || disabled}
-      onClick={() => setView(target)}
+      onClick={() => {
+        if (editing || target === "currency") setView(target);
+        else move(target === "category" ? 1 : 2);
+      }}
     >
       <span className="ios-compose__icon" aria-hidden="true">
         {icon}
@@ -460,6 +465,31 @@ export default function EntryModal({
         {conversionNote}
       </div>
     </>
+  );
+
+  /** Category and subcategory, always in view beside the amount. A new movement
+   *  goes on to their steps, an existing one opens them inside the sheet. */
+  const categoryGroup = (
+    <div className="ios-compose__group">
+      <p className="ios-compose__header">{tr("Categoria")}</p>
+      <div className="ios-compose__list">
+        {choiceRow(
+          "category",
+          tr("Categoria"),
+          selectedCategory?.name,
+          <Shapes size={17} />,
+          selectedCategory?.color,
+        )}
+        {choiceRow(
+          "subcategory",
+          tr("Sottocategoria"),
+          selectedSubcategory?.name,
+          <Initial name={selectedSubcategory?.name ?? tr("Sottocategoria")} />,
+          selectedCategory?.color,
+          !form.category,
+        )}
+      </div>
+    </div>
   );
 
   /** Expense or income: the glass switch of the top bar (new movement and edit). */
@@ -541,26 +571,7 @@ export default function EntryModal({
           ) : (
             <>
               {amountField}
-              <div className="ios-compose__group">
-                <p className="ios-compose__header">{tr("Categoria")}</p>
-                <div className="ios-compose__list">
-                  {choiceRow(
-                    "category",
-                    tr("Categoria"),
-                    selectedCategory?.name,
-                    <Shapes size={17} />,
-                    selectedCategory?.color,
-                  )}
-                  {choiceRow(
-                    "subcategory",
-                    tr("Sottocategoria"),
-                    selectedSubcategory?.name,
-                    <Initial name={selectedSubcategory?.name ?? tr("Sottocategoria")} />,
-                    selectedCategory?.color,
-                    !form.category,
-                  )}
-                </div>
-              </div>
+              {categoryGroup}
               {detailsGroup}
               {onDelete && (
                 <DangerZone
@@ -612,7 +623,7 @@ export default function EntryModal({
         onClick={() => move(0)}
       >
         <span className="et-trail__dot" aria-hidden="true" />
-        {form.amount} {CURRENCY_SYMBOLS[form.currency] ?? form.currency}
+        {form.amount || "0"} {CURRENCY_SYMBOLS[form.currency] ?? form.currency}
       </button>
       {step > 1 && selectedCategory && (
         <button
@@ -675,6 +686,7 @@ export default function EntryModal({
         ) : (
           <>
             {amountField}
+            {categoryGroup}
             {detailsGroup}
           </>
         ))}
