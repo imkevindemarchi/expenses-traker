@@ -22,7 +22,7 @@
   box-shadow: 0 2px 12px rgb(239 68 68 / 20%);
 }
 @media (prefers-reduced-motion: reduce) {
-    .modal-surface[data-modal-intent="danger"] .modal-header::after,
+  .modal-surface[data-modal-intent="danger"] .modal-header::after,
   .modal-surface[data-modal-intent="danger"] .modal-footer::after {
     animation: none;
   }
@@ -40,4 +40,9 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* "Info" confirmations (nothing at risk, e.g. a download): the app colour. */
+.modal-surface .ios-delete .ios-delete__warning[data-tone="info"] {
+  color: var(--lg-tint);
 }

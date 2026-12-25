@@ -145,7 +145,7 @@ export const CategorySpending = memo(function CategorySpending({
   );
   const percent = numberFormatter(locale(), { style: "percent", maximumFractionDigits: 1 });
   return (
-    <section className="fs-section">
+    <section className="fs-section fs-section--categories">
       <div className="fs-section__head">
         <h2 className="fs-section__title">{tr("Dove vanno i soldi")}</h2>
         {items.length > TOP_CATEGORIES && (

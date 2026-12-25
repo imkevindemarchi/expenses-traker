@@ -4,6 +4,7 @@ import RouteLoadingNavigation from "./RouteLoadingNavigation.component";
 import Header from "./Header.component";
 import FloatingButton from "./FloatingButton.component";
 import PeriodPicker from "./PeriodPicker.component";
+import ReportPdfButton from "./ReportPdfButton.component";
 import { OverviewSkeleton, SettingsSkeleton } from "./Skeletons.component";
 import { annualYear } from "../utils/annual-year";
 import { today } from "../api";
@@ -31,9 +32,11 @@ function RouteSkeletonContent() {
           />
           <OverviewSkeleton year />
         </div>
-        <div className="mobile-floating-actions fs-fab fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+        <div className="mobile-floating-actions fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+          <ReportPdfButton />
           <FloatingButton
             alwaysVisibleOnMobile
+            primary
             ariaLabel={tr("Nuovo movimento")}
             icon={<Plus size={28} />}
             onClick={() => requestPaletteAction({ type: "new-entry" })}

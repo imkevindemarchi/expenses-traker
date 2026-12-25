@@ -1,0 +1,32 @@
+/* PDF report, beside the "+" in the actions capsule: "share" on phones, "download" on desktop. */
+@media (min-width: 768px) {
+  html .mobile-floating-actions .et-report-share.floating-month-button {
+    display: none !important;
+  }
+}
+@media (max-width: 767px) {
+  html .mobile-floating-actions .et-report-download.floating-month-button {
+    display: none !important;
+  }
+}
+.et-report-share svg {
+  translate: 0 -1px;
+}
+.et-report-spinner {
+  width: 17px;
+  height: 17px;
+  border: 2.2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: et-report-spin 800ms linear infinite;
+}
+@keyframes et-report-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .et-report-spinner {
+    animation-duration: 2.4s;
+  }
+}

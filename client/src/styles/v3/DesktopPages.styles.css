@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Desktop pages (≥ 768px): the same sections as on phones, laid out across the
+   whole width under the top bar. Placement only: no component changes here.
+   ========================================================================== */
+@media (min-width: 768px) {
+  :root {
+    /* The page shares the edges of the top bar; the month sits right below it. */
+    --fs-column: var(--desk-page);
+    --fs-bar-top: var(--desk-toolbar-top);
+  }
+  /* Month (or year) and arrows lead the page, on the row of its actions. */
+  .fs-period {
+    justify-content: flex-start;
+  }
+  /* The pager is its capsule alone: no strip of glass across the page. */
+  html body .lg-page .pagination-surface.pagination-surface {
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html:has(.ios-settings) {
+    --desk-page: 1080px;
+  }
+}
+
+@media (min-width: 1000px) {
+  :root {
+    --desk-col-gap: 56px;
+  }
+
+  /* ---------- Home and year: figures and trend · categories · movements ---------- */
+  .fs-page .fs-stack:not(.et-entries) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--desk-col-gap);
+    align-items: start;
+  }
+  .fs-page .fs-stack:not(.et-entries) > * {
+    grid-column: 2;
+  }
+  .fs-page .fs-stack:not(.et-entries) > .fs-hero {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .fs-page .fs-stack:not(.et-entries) > .fs-section:has(> .fs-chart) {
+    grid-row: 2 / span 2;
+    grid-column: 1;
+  }
+  /* By name too: without expenses the section has no bar. */
+  .fs-page .fs-stack:not(.et-entries) > .fs-section:is(.fs-section--categories, :has(> .fs-split)) {
+    grid-row: 1 / span 2;
+    margin-top: 26px;
+  }
+  .fs-page .fs-stack:not(.et-entries) .fs-chart {
+    height: 340px;
+  }
+  /* The days share the width with other sections: their headers scroll away. */
+  .fs-page .fs-stack:not(.et-entries) .fs-day__title {
+    position: static;
+  }
+  .fs-page .fs-stack:not(.et-entries) .fs-days__edge {
+    display: none;
+  }
+  html .app-layout:has(.fs-stack:not(.et-entries))::before {
+    height: calc(var(--fs-sticky-top) + 6px);
+    background: linear-gradient(180deg, var(--lg-bg) 60%, transparent);
+  }
+
+  /* ---------- Movements: the total stays in view beside the list ---------- */
+  .fs-page .et-entries {
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    column-gap: 72px;
+    align-items: start;
+  }
+  .fs-page .et-entries > * {
+    grid-column: 2;
+  }
+  .fs-page .et-entries > .fs-hero {
+    position: sticky;
+    top: var(--fs-sticky-top);
+    z-index: 56;
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  /* ---------- Categories: as many columns as fit ---------- */
+  .et-categories {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+
+  /* ---------- Settings: the groups flow in two columns ---------- */
+  .ios-settings.fs-page .ios-page {
+    display: block;
+    columns: 2;
+    column-gap: 56px;
+  }
+  .ios-settings.fs-page .ios-page > * {
+    break-inside: avoid;
+    margin-bottom: 36px;
+  }
+}
+
+@media (min-width: 1100px) {
+  /* Movements: the month closes the row of the search and the filters. */
+  .fs-page .lg-header + .fs-period[data-inline] {
+    position: relative;
+    z-index: 41; /* above the header box it moves into */
+    top: auto;
+    width: fit-content;
+    margin: -48px 0 0 auto;
+  }
+  .fs-page .et-entries {
+    margin-top: 14px;
+  }
+  .fs-page .et-entries > .fs-days {
+    padding-top: 14px;
+  }
+}
+
+@media (min-width: 1240px) {
+  .fs-page .fs-stack:not(.et-entries) {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .fs-page
+    .fs-stack:not(.et-entries)
+    > .fs-section:not(.fs-section--categories, :has(> .fs-chart), :has(> .fs-split)) {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    margin-top: 26px;
+  }
+  .fs-page .fs-stack:not(.et-entries) > .fs-section:has(> .fs-chart) {
+    grid-row: 2;
+  }
+}

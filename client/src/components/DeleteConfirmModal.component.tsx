@@ -1,5 +1,5 @@
 import { useEffect, useState, type FC, type ReactNode } from "react";
-import { Info, Trash2, TriangleAlert } from "lucide-react";
+import { FileDown, Info, Trash2, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import Button from "./Button.component";
@@ -17,8 +17,11 @@ interface IProps {
   /** Label of the red button (default "Delete"), e.g. "Remove" or "Duplicate". */
   confirmLabel?: string;
   deletingLabel?: string;
-  /** "default": a neutral confirmation (e.g. duplicate) with a tinted button. */
-  tone?: "danger" | "default";
+  /**
+   * "default": a neutral confirmation (e.g. duplicate) with a tinted button.
+   * "info": nothing at risk (e.g. a download), the text in the app colour.
+   */
+  tone?: "danger" | "default" | "info";
   /** Icon of the confirm button (default: trash). */
   confirmIcon?: ReactNode;
   /** Label of the neutral button (default "Cancel"). */
@@ -62,8 +65,7 @@ const DeleteConfirmModal: FC<IProps> = ({
     if (!isOpen) setTyped("");
   }, [isOpen]);
   const wordMatches =
-    !requireConfirmWord ||
-    typed.trim().toLocaleLowerCase() === confirmWord.toLocaleLowerCase();
+    !requireConfirmWord || typed.trim().toLocaleLowerCase() === confirmWord.toLocaleLowerCase();
   const confirm = (): void => {
     if (!isDeleting && wordMatches) onConfirm();
   };
@@ -111,6 +113,8 @@ const DeleteConfirmModal: FC<IProps> = ({
         <p className="ios-delete__warning" data-tone={tone}>
           {tone === "danger" ? (
             <TriangleAlert size={18} strokeWidth={2} aria-hidden="true" />
+          ) : tone === "info" ? (
+            <FileDown size={18} strokeWidth={2} aria-hidden="true" />
           ) : (
             <Info size={18} strokeWidth={2} aria-hidden="true" />
           )}

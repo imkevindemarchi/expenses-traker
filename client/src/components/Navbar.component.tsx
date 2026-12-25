@@ -135,8 +135,8 @@ const Navbar: FC<INavbarProps> = ({ user, onLogout, dockOnly = false }) => {
       <div className="lg-sidebar__footer">
         <div className="lg-sidebar__tools">
           <LanguageSelector
-            placement="top"
-            alignment="left"
+            placement="bottom"
+            alignment="right"
             className="lg-sidebar__tool lg-sidebar__language"
           />
           <NavLink
@@ -149,8 +149,8 @@ const Navbar: FC<INavbarProps> = ({ user, onLogout, dockOnly = false }) => {
           </NavLink>
         </div>
         <AccountMenu
-          placement="top"
-          alignment="left"
+          placement="bottom"
+          alignment="right"
           className="lg-sidebar__account"
           logoutOnly
           username={user.name}

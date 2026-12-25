@@ -176,7 +176,7 @@ export default function ManagementPage({
         )}
       </div>
 
-      <div className="mobile-floating-actions fs-fab fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+      <div className="mobile-floating-actions fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
         <FloatingButton
           alwaysVisibleOnMobile
           ariaLabel={tr("Nuova categoria")}
@@ -186,6 +186,7 @@ export default function ManagementPage({
         />
         <FloatingButton
           alwaysVisibleOnMobile
+          primary
           ariaLabel={tr("Nuova sottocategoria")}
           title={tr("Nuova sottocategoria")}
           icon={<Plus size={28} />}

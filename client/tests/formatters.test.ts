@@ -36,6 +36,14 @@ test("cached formatters preserve locale, currency, timezone and date parts", () 
   }
 });
 
+test("month names start with a capital in every language", () => {
+  const date = new Date("2026-04-05T12:00:00Z");
+  const options = { day: "numeric", month: "long", year: "numeric" } as const;
+  assert.equal(dateFormatter("it-IT", options).format(date), "5 Aprile 2026");
+  assert.equal(dateFormatter("en-US", options).format(date), "April 5, 2026");
+  assert.equal(dateFormatter("it-IT", { month: "short" }).format(date), "Apr");
+});
+
 test("identical options reuse formatter instances without mixing locales or currencies", () => {
   assert.equal(
     numberFormatter("it-IT", { style: "currency", currency: "EUR" }),

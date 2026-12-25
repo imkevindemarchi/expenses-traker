@@ -35,10 +35,8 @@ export default function PeriodPicker({
   const [year, setYear] = useState(Number(value.slice(0, 4)));
   const currentYear = Number(today().slice(0, 4));
   const current = today().slice(0, annual ? 4 : 7);
-  const monthName = (month: number, style: "long" | "short") => {
-    const name = dateFormatter(locale(), { month: style }).format(new Date(2020, month, 1));
-    return name.charAt(0).toLocaleUpperCase(locale()) + name.slice(1);
-  };
+  const monthName = (month: number, style: "long" | "short") =>
+    dateFormatter(locale(), { month: style }).format(new Date(2020, month, 1));
   const yearPageStart = Math.floor((year - 2000) / 12) * 12 + 2000;
   const options = annual
     ? Array.from({ length: 12 }, (_, index) => String(yearPageStart + index)).map((option) => ({
@@ -49,9 +47,9 @@ export default function PeriodPicker({
         value: `${year}-${String(index + 1).padStart(2, "0")}`,
         label: monthName(index, "short"),
       }));
-  const label = annual
-    ? value
-    : `${monthName(Number(value.slice(5, 7)) - 1, "long")} ${value.slice(0, 4)}`;
+  const labelFor = (style: "long" | "short") =>
+    annual ? value : `${monthName(Number(value.slice(5, 7)) - 1, style)} ${value.slice(0, 4)}`;
+  const label = labelFor("long");
 
   const select = (next: string) => {
     if (!isSelectablePeriod(next, current)) return;
@@ -90,7 +88,8 @@ export default function PeriodPicker({
             setOpen(true);
           }}
         >
-          <span>{label}</span>
+          {/* The narrowest phones show the short month (Fullscreen.styles.css). */}
+          <span data-short={labelFor("short")}>{label}</span>
           {collapsed && detail && <span className="fs-period__detail">{detail}</span>}
         </button>
         <button

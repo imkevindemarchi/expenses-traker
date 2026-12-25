@@ -1,5 +1,5 @@
 import { annualYear } from "../utils/annual-year";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Plus, TriangleAlert } from "lucide-react";
@@ -8,6 +8,7 @@ import { tr, locale } from "../i18n";
 import type { AnnualSummary, Entry, Category, Subcategory } from "../types";
 import FloatingButton from "../components/FloatingButton.component";
 import PeriodPicker from "../components/PeriodPicker.component";
+import ReportPdfButton from "../components/ReportPdfButton.component";
 import EntryList from "../components/EntryList.component";
 import EmptyState from "../components/EmptyState.component";
 import { MonthlyBarsChart } from "../components/MoneyCharts.component";
@@ -15,9 +16,10 @@ import { BalanceHero, CategorySpending } from "../components/MoneySummary.compon
 import { OverviewSkeleton } from "../components/Skeletons.component";
 import useLayoutMemory from "../hooks/useLayoutMemory.hook";
 import useScrolledPast from "../hooks/useScrolledPast.hook";
-import { useMoney } from "../contexts/currency.context";
+import { CurrencyContext, useMoney } from "../contexts/currency.context";
 import { dateFormatter } from "../utils/formatters.util";
 import { annualMonths } from "../utils/annual";
+import type { TReportSource } from "../utils/report-file.util";
 import "../styles/v2/Analytics.styles.css";
 import "../styles/v2/Expenses.styles.css";
 
@@ -37,6 +39,7 @@ export default function AnnualPage({
 }) {
   useTranslation();
   const money = useMoney();
+  const currency = useContext(CurrencyContext);
   const [figureRef, figurePast] = useScrolledPast();
   const [params, setParams] = useSearchParams();
   const currentYear = Number(today().slice(0, 4));
@@ -65,12 +68,9 @@ export default function AnnualPage({
     if (!summary) return null;
     const items = annualMonths(year, summary.monthly);
     return {
-      labels: items.map((month) => {
-        const label = dateFormatter(locale(), { month: "short" }).format(
-          new Date(month.month + "-01T12:00:00Z"),
-        );
-        return label.charAt(0).toLocaleUpperCase(locale()) + label.slice(1);
-      }),
+      labels: items.map((month) =>
+        dateFormatter(locale(), { month: "short" }).format(new Date(month.month + "-01T12:00:00Z")),
+      ),
       income: items.map((month) => month.income),
       expense: items.map((month) => month.expense),
     };
@@ -80,6 +80,14 @@ export default function AnnualPage({
     entries: summary?.entries,
     spending: summary?.byCategory.filter((item) => item.total > 0).length,
   });
+
+  const report = useMemo<TReportSource | null>(
+    () =>
+      summary && categories.size > 0
+        ? { kind: "year", period: year, summary, categories, subcategories, currency }
+        : null,
+    [summary, year, categories, subcategories, currency],
+  );
 
   return (
     <main className="analytics-page ios-analytics fs-page">
@@ -140,9 +148,11 @@ export default function AnnualPage({
         )}
       </div>
 
-      <div className="mobile-floating-actions fs-fab fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+      <div className="mobile-floating-actions fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+        <ReportPdfButton source={report} />
         <FloatingButton
           alwaysVisibleOnMobile
+          primary
           ariaLabel={tr("Nuovo movimento")}
           icon={<Plus size={28} />}
           onClick={onCreateEntry}

@@ -1,0 +1,275 @@
+/* ==========================================================================
+   Desktop top bar (≥ 768px), identical in Alice & Kevin, Expenses Traker and
+   Gym Traker: brand on the left, the sections in a glass capsule at the
+   centre, tools and account on the right. It reshapes the .lg-sidebar markup
+   of Navbar; phones never match these queries and keep their tab bar.
+   ========================================================================== */
+@media (min-width: 768px) {
+  :root {
+    /* No column on the left any more: the content starts at the window edge. */
+    --lg-sidebar-w: 0px;
+    --lg-sidebar-inset: 0px;
+    --topnav-top: 14px;
+    --topnav-h: 60px;
+    /* Widest page; the bar and the page share the same edges. */
+    --topnav-page: clamp(1320px, 80vw, 1560px);
+    --desk-page: var(--topnav-page);
+    --desk-max: var(--desk-page);
+    --desk-gutter: max(clamp(20px, 2.8vw, 40px), calc((100vw - var(--desk-page)) / 2));
+    --topnav-gutter: max(clamp(20px, 2.8vw, 40px), calc((100vw - var(--topnav-page)) / 2));
+    /* Title row and page actions, right below the bar. */
+    --desk-toolbar-top: calc(var(--topnav-top) + var(--topnav-h) + 22px);
+  }
+  html .app-layout .app-page-container.app-page-container {
+    padding-top: calc(var(--desk-toolbar-top) + 1px) !important;
+  }
+
+  /* ---------- The bar: transparent, only its controls are glass ---------- */
+  html body .lg-sidebar {
+    inset: var(--topnav-top) 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    height: var(--topnav-h);
+    padding: 0 var(--topnav-gutter);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+  html body .lg-sidebar > * {
+    pointer-events: auto;
+  }
+  /* Scroll edge: the page dissolves before it reaches the bar. */
+  html body .lg-sidebar::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--topnav-top)) 0 -14px;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--lg-bg) 62%, transparent) 40%,
+      transparent
+    );
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent);
+    mask-image: linear-gradient(180deg, #000 62%, transparent);
+    pointer-events: none;
+  }
+
+  /* ---------- Brand ---------- */
+  html body .lg-sidebar__brand {
+    flex: none;
+    padding: 0;
+  }
+  html body .lg-sidebar__brand img {
+    width: 42px;
+    height: 42px;
+    margin: 0;
+  }
+
+  /* ---------- Sections: one glass capsule at the centre ---------- */
+  html body .lg-sidebar__nav {
+    position: absolute;
+    left: 50%;
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    width: max-content;
+    height: var(--topnav-h);
+    margin: 0;
+    padding: 6px;
+    border-radius: 999px;
+    background-color: var(--at-surface);
+    background-image: var(--lq-sheen);
+    box-shadow: var(--at-shadow);
+    -webkit-backdrop-filter: blur(30px) saturate(190%);
+    backdrop-filter: blur(30px) saturate(190%);
+    overflow: visible;
+    translate: -50% 0;
+  }
+  html body .lg-sidebar__nav > .lg-sidebar__group {
+    display: contents;
+  }
+  html body .lg-sidebar__nav .lg-sidebar__heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  html body .lg-sidebar__nav .lg-sidebar__item {
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    height: 48px;
+    min-height: 0;
+    padding: 0 17px;
+    border-radius: 999px;
+    color: var(--lg-label-2);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  html body .lg-sidebar__nav .lg-sidebar__item.active {
+    color: var(--lg-label);
+  }
+
+  html body .lg-sidebar__nav .lg-sidebar__item--menu {
+    border: 0;
+    background-color: transparent;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  html body .lg-sidebar__nav .lg-sidebar__item--menu:hover {
+    background-color: var(--lg-fill);
+  }
+  html body .lg-sidebar__chevron {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-left: -3px;
+    opacity: 0.6;
+    transition: rotate 260ms var(--lg-ease, ease);
+  }
+  html body [aria-expanded="true"] > .lg-sidebar__chevron {
+    rotate: 180deg;
+  }
+
+  /* ---------- Workspace (Alice & Kevin): beside the brand ---------- */
+  html body .lg-sidebar__crm {
+    flex: none;
+    width: auto;
+    height: 44px;
+    min-height: 0;
+    padding: 5px 14px 5px 5px;
+    border-radius: 999px;
+    background: var(--lq-sheen), var(--at-surface);
+    box-shadow: var(--at-shadow);
+  }
+  html body .lg-sidebar__crm-logo {
+    border-radius: 999px;
+  }
+  html body :is(.lg-sidebar__crm-caption, .lg-sidebar__crm-icon) {
+    display: none;
+  }
+
+  /* ---------- Tools: round glass buttons on the right ---------- */
+  html body .lg-sidebar__search {
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    min-height: 0;
+    margin-left: auto;
+    padding: 0;
+    border-radius: 999px;
+    color: var(--lg-label);
+  }
+  html body .lg-sidebar__search-icon {
+    width: 19px;
+    height: 19px;
+  }
+  html body :is(.lg-sidebar__search-label, .lg-sidebar__search-kbd) {
+    display: none;
+  }
+  html body :is(.lg-sidebar__footer, .lg-sidebar__tools) {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+  }
+  html body .lg-sidebar :is(.lg-sidebar__tool, .lg-sidebar__account) {
+    border-radius: 999px !important;
+  }
+  html body .lg-sidebar .lg-sidebar__tool > button,
+  html body .lg-sidebar .lg-sidebar__settings,
+  html body .lg-sidebar .lg-sidebar__account > button {
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 0;
+    border-radius: 999px !important;
+    background: var(--lq-sheen), var(--at-surface) !important;
+    box-shadow: var(--at-shadow) !important;
+  }
+  html body .lg-sidebar .lg-sidebar__settings.active {
+    color: var(--lg-tint);
+  }
+  html body .lg-sidebar .lg-sidebar__account {
+    width: auto;
+  }
+  /* Account: the initials only; name and email are in its menu. */
+  html body .lg-sidebar .lg-sidebar__account > button {
+    justify-content: center;
+    padding: 0 !important;
+  }
+  html body .lg-sidebar .lg-sidebar__account > button > :not(:first-child) {
+    display: none !important;
+  }
+}
+
+/* Narrower windows: first the brand name goes, then the labels. */
+@media (min-width: 768px) and (max-width: 1239px) {
+  html body .lg-sidebar__brand-name {
+    display: none;
+  }
+}
+/* With the workspace on the left the capsule takes the room that is left. */
+@media (min-width: 768px) and (max-width: 1439px) {
+  html body .lg-sidebar:has(> .lg-sidebar__crm) .lg-sidebar__nav {
+    position: static;
+    margin-inline: auto;
+    translate: none;
+  }
+  html body .lg-sidebar:has(> .lg-sidebar__crm) .lg-sidebar__search {
+    margin-left: 0;
+  }
+  html body .lg-sidebar:has(> .lg-sidebar__crm) .lg-sidebar__brand-name,
+  html body .lg-sidebar__crm-text {
+    display: none;
+  }
+  html body .lg-sidebar__crm {
+    padding: 5px;
+  }
+}
+@media (min-width: 1100px) {
+  /* Six sections and their menus: the names are enough. */
+  html body .lg-sidebar:has(> .lg-sidebar__crm) .lg-sidebar__nav .lg-sidebar__icon {
+    display: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  html body .lg-sidebar__chevron {
+    display: none;
+  }
+  html body .lg-sidebar__nav .lg-sidebar__item {
+    width: 48px;
+    padding: 0;
+  }
+  html body .lg-sidebar__nav .lg-sidebar__item .lg-sidebar__label {
+    display: none;
+  }
+}
+@media (min-width: 1100px) {
+  html body .lg-sidebar__nav .lg-sidebar__label {
+    display: block;
+  }
+}
+@media (min-width: 1240px) {
+  html body .lg-sidebar__brand-name {
+    display: block;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html body .lg-sidebar__nav {
+    background-color: var(--at-surface-strong);
+  }
+}

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import FloatingButton from "../components/FloatingButton.component";
 import PeriodPicker from "../components/PeriodPicker.component";
+import ReportPdfButton from "../components/ReportPdfButton.component";
 import EntryList from "../components/EntryList.component";
 import { BalanceHero, BudgetHero, CategorySpending } from "../components/MoneySummary.component";
 import {
@@ -16,6 +17,7 @@ import { useMoney } from "../contexts/currency.context";
 import { daysLeftInMonth } from "../utils/entry-days.util";
 import { recallLayout } from "../utils/layout-memory.util";
 import { today } from "../api";
+import type { TReportSource } from "../utils/report-file.util";
 import { tr } from "../i18n";
 import type { Category, Entry, Subcategory, Summary, User } from "../types";
 import "../styles/v2/Analytics.styles.css";
@@ -82,6 +84,21 @@ export default function DashboardPage({
       expense: values.map((value) => value.expense),
     };
   }, [month, summary.daily]);
+
+  const report = useMemo<TReportSource | null>(
+    () =>
+      loading
+        ? null
+        : {
+            kind: "month",
+            period: month,
+            summary,
+            categories,
+            subcategories,
+            currency: user.currency,
+          },
+    [loading, month, summary, categories, subcategories, user.currency],
+  );
 
   return (
     <main className="analytics-page ios-analytics fs-page">
@@ -163,9 +180,11 @@ export default function DashboardPage({
         )}
       </div>
 
-      <div className="mobile-floating-actions fs-fab fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+      <div className="mobile-floating-actions fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+        <ReportPdfButton source={report} />
         <FloatingButton
           alwaysVisibleOnMobile
+          primary
           ariaLabel={tr("Nuovo movimento")}
           icon={<Plus size={28} />}
           onClick={onCreateEntry}

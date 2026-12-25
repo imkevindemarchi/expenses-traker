@@ -126,6 +126,12 @@ type TCalendarPosition = {
   width: number;
 };
 
+/** The calendar titles with the month names of the app ("Dicembre 2026"). */
+const formatMonth = (locale: string | undefined, date: Date): string =>
+  dateFormatter(locale ?? "it", { month: "long" }).format(date);
+const formatMonthYear = (locale: string | undefined, date: Date): string =>
+  dateFormatter(locale ?? "it", { month: "long", year: "numeric" }).format(date);
+
 const DatePicker: FC<IProps> = ({
   label,
   value,
@@ -425,6 +431,8 @@ const DatePicker: FC<IProps> = ({
             <Calendar
               value={normalizedValue}
               locale={i18n.language}
+              formatMonth={formatMonth}
+              formatMonthYear={formatMonthYear}
               minDate={minDate}
               maxDate={effectiveMaxDate}
               defaultActiveStartDate={normalizedValue || new Date()}
@@ -460,6 +468,8 @@ const DatePicker: FC<IProps> = ({
             <Calendar
               value={normalizedValue}
               locale={i18n.language}
+              formatMonth={formatMonth}
+              formatMonthYear={formatMonthYear}
               minDate={minDate}
               maxDate={effectiveMaxDate}
               defaultActiveStartDate={normalizedValue || new Date()}

@@ -25,6 +25,8 @@ interface IProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children
   /** Shows the progress ring (otherwise automatic on the primary action while saving). */
   busy?: boolean;
   icon: ReactNode;
+  /** The main action of the page ("+"): tinted like saving. */
+  primary?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }
 
@@ -36,6 +38,7 @@ const FloatingButton: FC<IProps> = ({
   ariaLabel,
   busy = false,
   icon,
+  primary = false,
   className = "",
   disabled = false,
   type = "button",
@@ -50,13 +53,14 @@ const FloatingButton: FC<IProps> = ({
   // Saving / confirming is the primary action of a page: tinted with the
   // app colour everywhere (phones and desktop toolbar), submit or not.
   const isPrimary =
-    type === "submit" || (isValidElement(icon) && (icon.type === Check || icon.type === Save));
+    primary ||
+    type === "submit" ||
+    (isValidElement(icon) && (icon.type === Check || icon.type === Save));
   const activityPhase = useSyncExternalStore(subscribeActivity, getActivityPhase);
   // While a change is being saved the primary action keeps its colour and
   // shows a ring, like the "Saving…" snackbar (utils/activity.util.ts).
   const isBusy =
-    busy ||
-    (isPrimary && disabled && (activityPhase === "busy" || activityPhase === "settling"));
+    busy || (isPrimary && disabled && (activityPhase === "busy" || activityPhase === "settling"));
   useImperativeHandle(ref, () => buttonRef.current!, []);
 
   return (

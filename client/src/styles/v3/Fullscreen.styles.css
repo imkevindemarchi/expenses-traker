@@ -29,7 +29,6 @@
   /* Floating chrome */
   --fs-bar-top: calc(var(--app-safe-top, 0px) + 10px);
   --fs-bar: 44px;
-  --fs-fab: 60px;
   /* Day headers stop right under the floating bar. */
   --fs-sticky-top: calc(var(--fs-bar-top) + var(--fs-bar) + 8px);
 }
@@ -51,6 +50,12 @@
 @media (min-width: 768px) {
   :root {
     --fs-bar-top: 26px;
+  }
+}
+@media (max-width: 767px) {
+  :root {
+    /* On the line of the buttons in the actions capsule (its padding is 4px). */
+    --fs-bar-top: calc(var(--app-safe-top, 0px) + 14px);
   }
 }
 
@@ -211,6 +216,52 @@ html .lg-page > main.fs-page {
 :is(.fs-period__step, .fs-period__label, .fs-link, .fs-row):focus-visible {
   outline: 2px solid var(--lg-tint);
   outline-offset: 2px;
+}
+/* Phones: the pinned bar shares its row with the actions capsule (PDF and "+"). */
+@media (max-width: 767px) {
+  .fs-period:not([data-inline]) {
+    --fs-actions: calc(2 * var(--lg-toolbar-size) + 8px);
+    gap: 8px;
+    margin-right: calc(
+      var(--fs-actions) + 10px + max(14px, env(safe-area-inset-right, 0px)) -
+        max(var(--fs-gutter), env(safe-area-inset-right, 0px))
+    );
+  }
+  /* The arrows keep their place whatever the month: it is centred between them. */
+  .fs-period:not([data-inline]) > .fs-period__label {
+    margin-inline: auto;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 374px) {
+  .fs-period:not([data-inline]) {
+    gap: 4px;
+    margin-right: calc(
+      var(--fs-actions) + 6px + max(14px, env(safe-area-inset-right, 0px)) -
+        max(var(--fs-gutter), env(safe-area-inset-right, 0px))
+    );
+  }
+  .fs-period:not([data-inline]) > .fs-period__label {
+    padding-inline: 6px;
+  }
+  .fs-period:not([data-inline]) .fs-period__label > span[data-short] {
+    display: grid;
+    font-size: 0;
+    line-height: 0;
+  }
+  .fs-period:not([data-inline]) .fs-period__label > span[data-short]::after {
+    content: attr(data-short);
+    font-size: 15px;
+    line-height: 18px;
+  }
+  .fs-period[data-collapsed]:not([data-inline]) .fs-period__label > span[data-short]::after {
+    font-size: 11px;
+    line-height: 13px;
+  }
+  .fs-period:not([data-inline]) .fs-period__detail {
+    font-size: 13px;
+    line-height: 16px;
+  }
 }
 @media (min-width: 768px) {
   .fs-period {
@@ -610,86 +661,6 @@ html .fs-page .fs-flat > .ios-group__card {
   padding: 0;
 }
 
-/* ---------- Floating "+": bottom right on phones, in the toolbar on wide screens ---------- */
-html .mobile-floating-actions.fs-fab .floating-month-button.floating-month-button:last-child {
-  background-color: var(--lg-tint-fill) !important;
-  background-image: none !important;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 40%),
-    0 12px 24px -10px var(--lg-tint-fill) !important;
-}
-html
-  .mobile-floating-actions.fs-fab
-  .floating-month-button.floating-month-button:last-child
-  .floating-month-button__icon {
-  color: #fff !important;
-}
-@media (min-width: 768px) {
-  html[data-theme]
-    body
-    .mobile-floating-actions.fs-fab
-    .floating-month-button.floating-month-button.floating-month-button:last-child {
-    background-color: var(--lg-tint-fill) !important;
-  }
-}
-@media (max-width: 767px) {
-  html .mobile-floating-actions.fs-fab {
-    top: auto !important;
-    right: max(16px, env(safe-area-inset-right, 0px)) !important;
-    bottom: var(--fs-fab-bottom) !important;
-    z-index: 60 !important;
-    gap: 10px !important;
-    padding: 0 !important;
-    --fs-fab-bottom: calc(var(--lg-tabbar-offset) + 2px);
-    transition:
-      translate 380ms var(--lg-ease),
-      opacity 200ms ease;
-  }
-  /* The search field and its filters sit between the tab bar and the "+". */
-  html .app-layout:has(.lg-search-dock) .mobile-floating-actions.fs-fab {
-    --fs-fab-bottom: calc(var(--lg-tabbar-offset) + 60px);
-  }
-  html .mobile-floating-actions.fs-fab::before {
-    content: none;
-  }
-  html .mobile-floating-actions.fs-fab .floating-month-button.floating-month-button {
-    width: 48px !important;
-    height: 48px !important;
-  }
-  html .mobile-floating-actions.fs-fab .floating-month-button.floating-month-button:last-child {
-    width: var(--fs-fab) !important;
-    height: var(--fs-fab) !important;
-  }
-  html .mobile-floating-actions.fs-fab .floating-month-button:last-child svg {
-    width: 30px !important;
-    height: 30px !important;
-  }
-  /* A second action beside the "+" keeps the clear glass. */
-  html .mobile-floating-actions.fs-fab .floating-month-button.glass-surface:not(:last-child) {
-    background-color: var(--lg-glass-fill-clear) !important;
-    -webkit-backdrop-filter: blur(var(--lg-chrome-blur, 14px)) saturate(180%) !important;
-    backdrop-filter: blur(var(--lg-chrome-blur, 14px)) saturate(180%) !important;
-    box-shadow:
-      0 8px 24px -6px rgb(0 0 0 / 22%),
-      inset 0 1px 0.5px var(--lg-glass-rim) !important;
-  }
-  /* It follows the tab bar and steps aside while searching. */
-  html[data-tabbar-hidden]:not([data-search-focused]) .mobile-floating-actions.fs-fab[class] {
-    translate: 0 var(--lg-tabbar-drop) !important;
-  }
-  html[data-search-focused] .mobile-floating-actions.fs-fab {
-    opacity: 0;
-    pointer-events: none !important;
-  }
-  /* The last row always clears the tab bar and the "+". */
-  html body .app-layout--tabbar .app-page-container:has(.fs-fab) {
-    padding-bottom: calc(var(--lg-tabbar-offset) + var(--fs-fab) + 22px) !important;
-  }
-  html body .app-layout--tabbar .app-page-container:has(.fs-fab):has(.lg-search-dock) {
-    padding-bottom: calc(var(--lg-tabbar-offset) + 58px + var(--fs-fab) + 22px) !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html .app-layout > .lg-wallpaper,
   .fs-progress > span,
@@ -717,8 +688,7 @@ html
     transition-delay: 0s !important;
   }
   /* Their own transitions are !important too. */
-  html .lg-search-dock.lg-search-dock,
-  html .mobile-floating-actions.fs-fab {
+  html .lg-search-dock.lg-search-dock {
     transition-property: opacity !important;
   }
   html
