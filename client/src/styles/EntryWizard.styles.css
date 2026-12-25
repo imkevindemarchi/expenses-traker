@@ -857,8 +857,12 @@ html:has(.et-live) {
 }
 .et-kind-switch button {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   min-width: 0;
-  padding: 0 clamp(12px, 4.4vw, 20px);
+  padding: 0 clamp(10px, 3.6vw, 18px);
   border: 0;
   border-radius: var(--lg-radius-pill);
   background: none;

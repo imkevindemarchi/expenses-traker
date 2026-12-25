@@ -13,7 +13,18 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { Banknote, Check, ChevronLeft, ChevronRight, Save, Shapes, X } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Banknote,
+  CalendarDays,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Save,
+  Shapes,
+  X,
+} from "lucide-react";
 import { createPortal, flushSync } from "react-dom";
 import { tr, locale } from "../i18n";
 import { lockPageScroll } from "../utils/scroll-lock.util";
@@ -25,7 +36,7 @@ import Button from "./Button.component";
 import IconButton from "./IconButton.component";
 import ChoiceList from "./ChoiceList.component";
 import DangerZone from "./DangerZone.component";
-import Initial from "./Initial.component";
+import CategoryIcon from "./CategoryIcon.component";
 import { categoryChoices, subcategoryChoices } from "../utils/category-choices.util";
 import "../styles/v2/Compose.styles.css";
 import "../styles/v2/Expenses.styles.css";
@@ -443,6 +454,7 @@ export default function EntryModal({
         <DatePicker
           id={editing ? "entry-edit-date" : "entry-date"}
           label={tr("Data")}
+          icon={<CalendarDays size={18} />}
           value={form.date ? new Date(form.date + "T12:00:00") : null}
           disabled={busy}
           onChange={(date) => update({ date: toDateKey(date) })}
@@ -484,6 +496,11 @@ export default function EntryModal({
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => update({ kind })}
         >
+          {kind === "expense" ? (
+            <ArrowUpRight size={15} strokeWidth={2.6} aria-hidden="true" />
+          ) : (
+            <ArrowDownLeft size={15} strokeWidth={2.6} aria-hidden="true" />
+          )}
           {tr(kind === "expense" ? "Spesa" : "Entrata")}
         </button>
       ))}
@@ -550,14 +567,21 @@ export default function EntryModal({
                     "category",
                     tr("Categoria"),
                     selectedCategory?.name,
-                    <Shapes size={17} />,
+                    selectedCategory ? (
+                      <CategoryIcon name={selectedCategory.name} />
+                    ) : (
+                      <Shapes size={17} />
+                    ),
                     selectedCategory?.color,
                   )}
                   {choiceRow(
                     "subcategory",
                     tr("Sottocategoria"),
                     selectedSubcategory?.name,
-                    <Initial name={selectedSubcategory?.name ?? tr("Sottocategoria")} />,
+                    <CategoryIcon
+                      name={selectedSubcategory?.name ?? tr("Sottocategoria")}
+                      parent={selectedCategory?.name}
+                    />,
                     selectedCategory?.color,
                     !form.category,
                   )}
@@ -626,7 +650,12 @@ export default function EntryModal({
           disabled={busy}
           onClick={() => move(1)}
         >
-          <Initial name={selectedSubcategory.name} className="et-trail__glyph" />
+          <CategoryIcon
+            name={selectedSubcategory.name}
+            parent={selectedCategory?.name}
+            size={14}
+            className="et-trail__glyph"
+          />
           {selectedSubcategory.name}
         </button>
       )}

@@ -1,7 +1,6 @@
-import { Shapes } from "lucide-react";
 import type { Category, Subcategory } from "../types";
 import type { TChoice } from "../components/ChoiceList.component";
-import Initial from "../components/Initial.component";
+import CategoryIcon from "../components/CategoryIcon.component";
 
 /** The first subcategories of a category, so its tile is recognised at a glance. */
 const preview = (subcategories: Subcategory[], categoryId: string) => {
@@ -21,10 +20,10 @@ export const categoryChoices = (
     label: item.name,
     description: preview(subcategories, item._id),
     color: item.color,
-    icon: <Shapes size={17} />,
+    icon: <CategoryIcon name={item.name} />,
   }));
 
-/** The subcategories of a category as list rows, each with its initial. */
+/** The subcategories of a category as cards or rows, each with its icon. */
 export const subcategoryChoices = (
   subcategories: Subcategory[],
   category: Category | undefined,
@@ -35,5 +34,5 @@ export const subcategoryChoices = (
       key: item._id,
       label: item.name,
       color: category?.color,
-      icon: <Initial name={item.name} />,
+      icon: <CategoryIcon name={item.name} parent={category?.name} />,
     }));

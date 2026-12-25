@@ -6,7 +6,7 @@ import type { Category, Subcategory } from "../types";
 import Modal from "./Modal.component";
 import Button from "./Button.component";
 import ChoiceList from "./ChoiceList.component";
-import Initial from "./Initial.component";
+import CategoryIcon from "./CategoryIcon.component";
 import { categoryChoices, subcategoryChoices } from "../utils/category-choices.util";
 import "../styles/v2/Compose.styles.css";
 import "../styles/EntryWizard.styles.css";
@@ -129,14 +129,17 @@ export default function EntryFiltersModal({
                 "category",
                 tr("Categoria"),
                 category?.name ?? tr("Tutte"),
-                <Shapes size={17} />,
+                category ? <CategoryIcon name={category.name} /> : <Shapes size={17} />,
                 loading,
               )}
               {row(
                 "subcategory",
                 tr("Sottocategoria"),
                 subcategory?.name ?? tr("Tutte le sottocategorie"),
-                <Initial name={subcategory?.name ?? tr("Sottocategoria")} />,
+                <CategoryIcon
+                  name={subcategory?.name ?? tr("Sottocategoria")}
+                  parent={category?.name}
+                />,
                 loading || !draft.category,
               )}
             </div>
