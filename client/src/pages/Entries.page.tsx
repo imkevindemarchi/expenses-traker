@@ -7,7 +7,6 @@ import {
   ListFilter,
   Plus,
   RotateCcw,
-  Wallet,
   X,
 } from "lucide-react";
 import Header from "../components/Header.component";
@@ -19,7 +18,8 @@ import Pagination from "../components/Pagination.component";
 import EntryList from "../components/EntryList.component";
 import { EntriesSkeleton } from "../components/Skeletons.component";
 import { Shape } from "../components/LoadingShapes.component";
-import { useMoney } from "../contexts/currency.context";
+import MoneyFigure from "../components/MoneyFigure.component";
+import useLayoutMemory from "../hooks/useLayoutMemory.hook";
 import { tr } from "../i18n";
 import type { Category, Entry, Subcategory, Summary, TSelectOption } from "../types";
 import "../styles/v2/Analytics.styles.css";
@@ -28,7 +28,7 @@ import "../styles/v2/Expenses.styles.css";
 type TKindFilter = "all" | "expense" | "income";
 const KIND_COLORS = { expense: "#ff453a", income: "#30d158" } as const;
 
-/** Movements, laid out like the Alice & Kevin list pages. */
+/** Movements by day, full width; search and filters float at the bottom. */
 export default function EntriesPage({
   month,
   onMonthChange,
@@ -89,13 +89,12 @@ export default function EntriesPage({
   onCreateEntry: () => void;
 }) {
   useTranslation();
-  const money = useMoney();
   const [kindMenuOpen, setKindMenuOpen] = useState(false);
+  useLayoutMemory("entries", !loading, { entries });
   const kindValue: TKindFilter = kind === "income" || kind === "expense" ? kind : "all";
   const income = kindValue === "income";
   const expense = kindValue === "expense";
   const amount = income ? summary.income : expense ? summary.expense : summary.balance;
-  const BalanceIcon = income ? ArrowDownLeft : expense ? ArrowUpRight : Wallet;
 
   const kindOptions: TSelectOption<TKindFilter>[] = [
     { value: "all", label: tr("Tutti"), icon: <ArrowLeftRight size={17} strokeWidth={2} /> },
@@ -118,10 +117,7 @@ export default function EntriesPage({
   ].filter((item) => item.value);
 
   return (
-    <main
-      className="analytics-page ios-analytics w-full pb-8 md:py-10"
-      data-filter-kind={kindValue}
-    >
+    <main className="analytics-page ios-analytics fs-page" data-filter-kind={kindValue}>
       <div className="analytics-content mx-auto flex w-full flex-col">
         <Header
           title={tr("I tuoi movimenti")}
@@ -133,7 +129,7 @@ export default function EntriesPage({
         <PeriodPicker value={month} onChange={onMonthChange} inline />
 
         {activeFilters.length > 0 && (
-          <div className="ios-hero__pills !mt-0" aria-label={tr("Filtri attivi")}>
+          <div className="ios-hero__pills" aria-label={tr("Filtri attivi")}>
             {activeFilters.map((item, index) => (
               <button
                 key={index}
@@ -158,31 +154,26 @@ export default function EntriesPage({
         {loading ? (
           <EntriesSkeleton rows={limit} />
         ) : (
-          <div className="ios-analytics__grid et-entries">
-            <div className="ios-analytics__card ios-analytics__list" aria-live="polite">
-              <div
-                className="ios-analytics__row ios-analytics__row--static et-entry-row"
-                data-kind={expense || (!income && amount < 0) ? "expense" : "income"}
-                style={{ "--row-color": "var(--kind-color)" } as CSSProperties}
-              >
-                <span className="ios-analytics__row-icon" aria-hidden="true">
-                  <BalanceIcon size={16} strokeWidth={2.2} />
+          <div className="fs-stack et-entries">
+            <section className="fs-hero fs-hero--compact" aria-live="polite">
+              <p className="fs-eyebrow">
+                {tr(
+                  income
+                    ? "Totale entrate filtrate"
+                    : expense
+                      ? "Totale spese filtrate"
+                      : "Bilancio dei movimenti filtrati",
+                )}
+              </p>
+              {summaryLoading ? (
+                <span className="fs-figure">
+                  <Shape width={210} height={46} />
                 </span>
-                <span className="ios-analytics__row-label">
-                  {tr(
-                    income
-                      ? "Totale entrate filtrate"
-                      : expense
-                        ? "Totale spese filtrate"
-                        : "Bilancio dei movimenti filtrati",
-                  )}
-                  <small>{tr("{{count}} movimenti", { count: totalEntries })}</small>
-                </span>
-                <span className="ios-analytics__row-value et-entry-amount">
-                  {summaryLoading ? <Shape width={96} height={18} /> : money(amount)}
-                </span>
-              </div>
-            </div>
+              ) : (
+                <MoneyFigure cents={amount} />
+              )}
+              <p className="fs-meta">{tr("{{count}} movimenti", { count: totalEntries })}</p>
+            </section>
 
             <EntryList
               entries={entries}
@@ -216,7 +207,7 @@ export default function EntriesPage({
         )}
       </div>
 
-      <div className="mobile-floating-actions fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+      <div className="mobile-floating-actions fs-fab fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
         <FilterFloatingMenu<TKindFilter>
           alwaysVisibleOnMobile
           ariaLabel={tr("Tipo")}

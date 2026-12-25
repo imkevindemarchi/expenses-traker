@@ -10,8 +10,36 @@
   color: var(--lg-label);
   background: var(--lg-fill-2, color-mix(in srgb, currentColor 9%, transparent));
 }
-.ios-skeleton__push {
-  flex: 1;
+/* Only shapes on the page: one breath for all of them, as deep as the two that
+   used to overlap, instead of an animated layer for every shape. */
+.ios-skeleton:not(.et-categories, .ios-page) {
+  animation-name: skeleton-breathe;
+}
+.ios-skeleton:not(.et-categories, .ios-page) .loading-shape {
+  animation: none;
+}
+@keyframes skeleton-breathe {
+  50% {
+    opacity: 0.3;
+  }
+}
+/* Radii of the real tiles. */
+.fs-row > .loading-shape {
+  border-radius: var(--fs-initial-radius);
+}
+.et-category-card__head > .loading-shape {
+  border-radius: 13px;
+}
+/* The box of the real chevrons, the glyph is smaller. */
+.ios-skeleton__chevron {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+}
+.ios-skeleton__chevron--down {
+  width: 20px;
+  height: 20px;
 }
 .ios-skeleton__bars {
   display: grid;
@@ -37,11 +65,6 @@
   min-width: 0;
   height: var(--line, 20px);
 }
-.ios-skeleton__text--hero {
-  /* .ios-hero__value: clamp(40px, 11vw, 56px) at line-height 1.05, 2px margins. */
-  height: calc(clamp(40px, 11vw, 56px) * 1.05);
-  margin: 2px 0;
-}
 
 /* Lines that only exist on one breakpoint: text that wraps on a phone. */
 @media (min-width: 768px) {
@@ -50,17 +73,17 @@
   }
 }
 
-/* Settings' "Data" group: end of the first column in the split layout
-   (≥1024px, as SPLIT_QUERY), end of the page below it. */
-@media (max-width: 1023.98px) {
-  .ios-skeleton .ios-group.ios-skeleton__split-only {
-    display: none;
-  }
+/* The real text sets the height, one bar over each of its lines. */
+.ios-skeleton__copy {
+  position: relative;
+  overflow: hidden;
 }
-@media (min-width: 1024px) {
-  .ios-skeleton .ios-group.ios-skeleton__stack-only {
-    display: none;
-  }
+.ios-skeleton__copy > span {
+  visibility: hidden;
+}
+.ios-skeleton__copy > div {
+  position: absolute;
+  inset: 0;
 }
 
 /* The deletion card's button: full width on phones, at its side above. */
@@ -73,7 +96,7 @@
 }
 @media (min-width: 640px) {
   .ios-skeleton__danger-button {
-    width: 112px;
+    width: 118px;
   }
 }
 @media (min-width: 768px) {
@@ -89,4 +112,9 @@
 }
 .ios-skeleton__pager::after {
   content: none;
+}
+/* Values of the full-width rows, aligned to the trailing edge. */
+.ios-skeleton__value {
+  display: grid;
+  justify-items: end;
 }

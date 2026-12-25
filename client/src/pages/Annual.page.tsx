@@ -6,7 +6,6 @@ import { Plus, TriangleAlert } from "lucide-react";
 import { api, today } from "../api";
 import { tr, locale } from "../i18n";
 import type { AnnualSummary, Entry, Category, Subcategory } from "../types";
-import Header from "../components/Header.component";
 import FloatingButton from "../components/FloatingButton.component";
 import PeriodPicker from "../components/PeriodPicker.component";
 import EntryList from "../components/EntryList.component";
@@ -14,12 +13,15 @@ import EmptyState from "../components/EmptyState.component";
 import { MonthlyBarsChart } from "../components/MoneyCharts.component";
 import { BalanceHero, CategorySpending } from "../components/MoneySummary.component";
 import { OverviewSkeleton } from "../components/Skeletons.component";
+import useLayoutMemory from "../hooks/useLayoutMemory.hook";
+import useScrolledPast from "../hooks/useScrolledPast.hook";
+import { useMoney } from "../contexts/currency.context";
 import { dateFormatter } from "../utils/formatters.util";
 import { annualMonths } from "../utils/annual";
 import "../styles/v2/Analytics.styles.css";
 import "../styles/v2/Expenses.styles.css";
 
-/** Annual summary, laid out like Alice & Kevin Analytics. */
+/** The year at a glance, with the same layout as Home. */
 export default function AnnualPage({
   refresh,
   categories,
@@ -34,6 +36,8 @@ export default function AnnualPage({
   onCreateEntry: () => void;
 }) {
   useTranslation();
+  const money = useMoney();
+  const [figureRef, figurePast] = useScrolledPast();
   const [params, setParams] = useSearchParams();
   const currentYear = Number(today().slice(0, 4));
   const year = annualYear(params.get("year"), currentYear);
@@ -72,41 +76,59 @@ export default function AnnualPage({
     };
   }, [summary, year]);
 
-  return (
-    <main className="analytics-page ios-analytics w-full pb-8 md:py-10">
-      <div className="analytics-content mx-auto flex w-full flex-col">
-        <Header title={tr("Riepilogo annuale")} />
+  useLayoutMemory("annual", Boolean(summary), {
+    entries: summary?.entries,
+    spending: summary?.byCategory.filter((item) => item.total > 0).length,
+  });
 
-        <PeriodPicker mode="year" value={year} onChange={(value) => setParams({ year: value })} />
+  return (
+    <main className="analytics-page ios-analytics fs-page">
+      <div className="analytics-content mx-auto flex w-full flex-col">
+        <h1 className="sr-only">{tr("Riepilogo annuale")}</h1>
+        <PeriodPicker
+          mode="year"
+          value={year}
+          onChange={(value) => setParams({ year: value })}
+          collapsed={figurePast}
+          detail={summary ? money(summary.balance) : undefined}
+        />
 
         {error ? (
-          <EmptyState icon={<TriangleAlert />} title={tr("Si è verificato un errore.")} text={tr(error)} />
+          <EmptyState
+            icon={<TriangleAlert />}
+            title={tr("Si è verificato un errore.")}
+            text={tr(error)}
+          />
         ) : !summary || !months ? (
-          <OverviewSkeleton layout="year" />
+          <OverviewSkeleton year />
         ) : (
-          <div className="ios-analytics__grid">
-            <BalanceHero eyebrow={tr("Bilancio dell’anno")} summary={summary} />
+          <div className="fs-stack">
+            <BalanceHero
+              eyebrow={tr("Bilancio dell’anno")}
+              summary={summary}
+              figureRef={figureRef}
+            />
 
-            <section className="ios-analytics__section ios-analytics__chart-section et-pair">
-              <h2 className="ios-analytics__section-title">{tr("Andamento dell’anno")}</h2>
-              <div className="ios-analytics__card ios-analytics__chart">
-                <p className="ios-analytics__caption">
-                  {tr("Entrate e spese di ogni mese dell’anno.")}
-                </p>
-                <div className="ios-analytics__chart-canvas">
-                  {summary.count > 0 ? (
-                    <MonthlyBarsChart {...months} />
-                  ) : (
-                    <p className="ios-analytics__empty">{tr("Nessun movimento nell’anno.")}</p>
-                  )}
-                </div>
+            <section className="fs-section">
+              <div className="fs-section__head">
+                <h2 className="fs-section__title">{tr("Andamento dell’anno")}</h2>
+              </div>
+              <p className="fs-caption">{tr("Entrate e spese di ogni mese dell’anno.")}</p>
+              <div className="fs-chart">
+                {summary.count > 0 ? (
+                  <MonthlyBarsChart {...months} />
+                ) : (
+                  <p className="fs-empty">{tr("Nessun movimento nell’anno.")}</p>
+                )}
               </div>
             </section>
 
-            <CategorySpending className="et-pair" summary={summary} categories={categories} />
+            <CategorySpending summary={summary} categories={categories} />
 
-            <section className="ios-analytics__section et-span-all">
-              <h2 className="ios-analytics__section-title">{tr("Ultimi movimenti dell’anno")}</h2>
+            <section className="fs-section">
+              <div className="fs-section__head">
+                <h2 className="fs-section__title">{tr("Ultimi movimenti dell’anno")}</h2>
+              </div>
               <EntryList
                 entries={summary.entries}
                 categories={categories}
@@ -118,7 +140,7 @@ export default function AnnualPage({
         )}
       </div>
 
-      <div className="mobile-floating-actions fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+      <div className="mobile-floating-actions fs-fab fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
         <FloatingButton
           alwaysVisibleOnMobile
           ariaLabel={tr("Nuovo movimento")}

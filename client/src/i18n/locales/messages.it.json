@@ -133,7 +133,6 @@
   "Movimenti": "Movimenti",
   "Impostazioni": "Impostazioni",
   "Budget mensile": "Budget mensile",
-  "Limite attuale: {{amount}}": "Limite attuale: {{amount}}",
   "Impostazioni salvate.": "Impostazioni salvate.",
   "Limite mensile non valido.": "Limite mensile non valido.",
   "Account non trovato.": "Account non trovato.",
@@ -305,5 +304,18 @@
   "Elimina definitivamente questo movimento.": "Elimina definitivamente questo movimento.",
   "Elimina definitivamente questa categoria.": "Elimina definitivamente questa categoria.",
   "Elimina definitivamente questa sottocategoria.": "Elimina definitivamente questa sottocategoria.",
-  "Conferma eliminazione": "Conferma eliminazione"
+  "Conferma eliminazione": "Conferma eliminazione",
+  "Uscite": "Uscite",
+  "Bilancio": "Bilancio",
+  "Ti restano": "Ti restano",
+  "Hai usato {{spent}} di {{limit}}": "Hai usato {{spent}} di {{limit}}",
+  "{{count}} giorni alla fine del mese": "{{count}} giorni alla fine del mese",
+  "{{count}} giorni alla fine del mese_one": "{{count}} giorno alla fine del mese",
+  "{{count}} giorni alla fine del mese_other": "{{count}} giorni alla fine del mese",
+  "Dove vanno i soldi": "Dove vanno i soldi",
+  "Mostra meno": "Mostra meno",
+  "Movimenti recenti": "Movimenti recenti",
+  "Ieri": "Ieri",
+  "Mese precedente": "Mese precedente",
+  "Mese successivo": "Mese successivo"
 }

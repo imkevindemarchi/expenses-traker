@@ -49,5 +49,7 @@ import "./styles/v2/Legacy.styles.css";
 import "./styles/v2/Desktop.styles.css";
 import "./styles/v3/LiquidDesktop.styles.css";
 import "./styles/v2/LiquidButtons.styles.css";
+// Pages without cards, straight on the background.
+import "./styles/v3/Fullscreen.styles.css";
 // Errors: one look in every app, like the sign-in screens (must stay last).
 import "./styles/FormErrors.styles.css";

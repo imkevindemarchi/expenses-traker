@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useRef, type FC } from "react";
+import { useEffect, useRef, type CSSProperties, type FC } from "react";
 import { useTranslation } from "react-i18next";
-import { tr } from "../i18n";
+import { locale, tr } from "../i18n";
 import { revealAboveKeyboard } from "../utils/keyboard-reveal.util";
 
 interface IProps {
@@ -12,39 +12,24 @@ interface IProps {
   onChange: (value: string) => void;
 }
 
-type TField = "whole" | "cents";
-
-const split = (value: string): Record<TField, string> => {
-  const [whole = "", cents = ""] = value.split(/[.,]/);
-  return { whole, cents };
-};
-
-const join = ({ whole, cents }: Record<TField, string>): string =>
-  whole === "" && cents === ""
-    ? ""
-    : cents === ""
-      ? whole
-      : `${whole || "0"}.${cents.padStart(2, "0")}`;
-
 /**
- * Monthly spending limit as an iOS timer-style dial (like the PPV duration on
- * Alice & Kevin): large digits for the amount and its cents.
+ * Monthly spending limit, the same field as the PPV price on Alice & Kevin
+ * (PricePicker): one big figure with the currency of the same size right beside
+ * it, where the app shows it ("1250,00 €" in Italian, "€1250.00" in English).
  */
 const BudgetPicker: FC<IProps> = ({ value, currencySymbol, disabled = false, error, onChange }) => {
   useTranslation();
-  const invalid = Boolean(error);
-  const parts = split(value);
-  const block = useRef<HTMLElement>(null);
+  const block = useRef<HTMLLabelElement>(null);
   const cancelReveal = useRef<() => void>(() => undefined);
   useEffect(() => () => cancelReveal.current(), []);
 
-  const fields: { field: TField; caption: string; placeholder: string; max: number }[] = [
-    { field: "whole", caption: currencySymbol, placeholder: "0", max: 7 },
-    { field: "cents", caption: tr("Cent"), placeholder: "00", max: 2 },
-  ];
+  const italian = locale().startsWith("it");
+  const shown = italian ? value.replace(".", ",") : value.replace(",", ".");
+  const placeholder = italian ? "0,00" : "0.00";
+  const length = (shown || placeholder).length;
 
   return (
-    <section id="settings-budget-limit" tabIndex={-1} className="ios-group" ref={block}>
+    <section id="settings-budget-limit" tabIndex={-1} className="ios-group">
       <div className="ios-group__head">
         <h2 className="ios-group__title" id="monthly-budget-label">
           {tr("Limite di spesa mensile")}
@@ -60,69 +45,63 @@ const BudgetPicker: FC<IProps> = ({ value, currencySymbol, disabled = false, err
           </button>
         )}
       </div>
-      <div
-        className="ios-group__card et-dial"
-        role="group"
-        aria-labelledby="monthly-budget-label"
-        data-empty={value === "" || undefined}
-        data-invalid={invalid || undefined}
-      >
-        <div className="et-dial__row">
-          {fields.map(({ field, caption, placeholder, max }, index) => (
-            <Fragment key={field}>
-              {index > 0 && (
-                <span className="et-dial__sep" aria-hidden="true">
-                  ,
-                </span>
-              )}
-              <label className="et-dial__unit" data-field={field}>
-                <input
-                  id={field === "whole" ? "monthly-budget" : "monthly-budget-cents"}
-                  type="text"
-                  inputMode="numeric"
-                  enterKeyHint={field === "cents" ? "done" : "next"}
-                  autoComplete="off"
-                  placeholder={placeholder}
-                  aria-label={tr(field === "whole" ? "Importo" : "Centesimi")}
-                  aria-invalid={invalid || undefined}
-                  value={
-                    field === "cents" && parts.cents !== ""
-                      ? parts.cents.padStart(2, "0")
-                      : parts[field]
-                  }
-                  disabled={disabled}
-                  className="et-dial__value"
-                  onFocus={(event) => {
-                    event.currentTarget.select();
-                    cancelReveal.current();
-                    cancelReveal.current = revealAboveKeyboard(block.current);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key !== "Enter") return;
-                    event.preventDefault();
-                    if (field === "whole") document.getElementById("monthly-budget-cents")?.focus();
-                    else event.currentTarget.blur();
-                  }}
-                  onChange={(event) => {
-                    // Timer-style entry: the latest digits roll in from the right.
-                    const digits = event.target.value.replace(/\D/g, "").slice(-max);
-                    const next = digits === "" ? "" : String(Number(digits));
-                    onChange(join({ ...parts, [field]: next }));
-                  }}
-                />
-                <span className="et-dial__caption" aria-hidden="true">
-                  {caption}
-                </span>
-              </label>
-            </Fragment>
-          ))}
-        </div>
+      <div className="ios-group__card et-budget">
+        <label
+          ref={block}
+          className="ios-amount"
+          data-symbol={italian ? "after" : "before"}
+          data-invalid={error ? true : undefined}
+          style={{ "--amount-length": length + currencySymbol.length } as CSSProperties}
+        >
+          <input
+            id="monthly-budget"
+            type="text"
+            inputMode="decimal"
+            enterKeyHint="done"
+            autoComplete="off"
+            placeholder={placeholder}
+            aria-labelledby="monthly-budget-label"
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "monthly-budget-error" : undefined}
+            value={shown}
+            disabled={disabled}
+            className="ios-amount__value"
+            // As wide as the figure, so the symbol sits right beside it.
+            style={{ width: `${length + 0.2}ch` }}
+            onFocus={(event) => {
+              event.currentTarget.select();
+              cancelReveal.current();
+              cancelReveal.current = revealAboveKeyboard(block.current);
+            }}
+            onBlur={() => {
+              // "1250," is still being typed: saved as "1250".
+              if (/[.,]$/.test(value)) onChange(value.slice(0, -1));
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter") return;
+              event.preventDefault();
+              event.currentTarget.blur();
+            }}
+            onChange={(event) => {
+              // Digits and one decimal separator (comma or dot), two decimals at most.
+              const [whole = "", ...rest] = event.target.value
+                .replace(/,/g, ".")
+                .replace(/[^0-9.]/g, "")
+                .split(".");
+              const digits = whole.slice(0, 7);
+              onChange(rest.length ? `${digits || "0"}.${rest.join("").slice(0, 2)}` : digits);
+            }}
+          />
+          <span className="ios-amount__currency" aria-hidden="true">
+            {currencySymbol}
+          </span>
+        </label>
+        {error && (
+          <p id="monthly-budget-error" role="alert" className="ios-group__error ios-amount__error">
+            {error}
+          </p>
+        )}
       </div>
-      {error && (
-        <p className="ios-group__error" role="alert">
-          {error}
-        </p>
-      )}
       <p className="ios-group__footer">
         {tr("Vuoto: nessun limite. Il residuo compare nel riepilogo del mese corrente.")}
       </p>

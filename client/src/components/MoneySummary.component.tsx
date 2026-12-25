@@ -1,178 +1,198 @@
-import { type CSSProperties, lazy, Suspense } from "react";
+import { memo, type CSSProperties, type Ref, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { PieChart, Shapes, Wallet } from "lucide-react";
+import { PieChart } from "lucide-react";
 import { useMoney } from "../contexts/currency.context";
 import { numberFormatter } from "../utils/formatters.util";
 import { budgetStatus } from "../utils/budget";
 import { locale, tr } from "../i18n";
 import EmptyState from "./EmptyState.component";
+import Initial from "./Initial.component";
+import MoneyFigure from "./MoneyFigure.component";
 import type { Category, Summary } from "../types";
 
-// chart.js loads with the first chart, as on the monthly trend.
-const CategoryPieChart = lazy(() =>
-  import("./MoneyCharts.component").then((module) => ({ default: module.CategoryPieChart })),
-);
+const TOP_CATEGORIES = 3;
 
-/** Balance of the period: the Alice & Kevin earnings hero, income vs expenses. */
-export function BalanceHero({ eyebrow, summary }: { eyebrow: string; summary: Summary }) {
-  useTranslation();
+/** Expenses, income and (beside a budget) the balance, as plain inline figures. */
+function KindFigures({ summary, balance = false }: { summary: Summary; balance?: boolean }) {
   const money = useMoney();
-  const total = summary.income + summary.expense;
-  const incomeShare = total > 0 ? (summary.income / total) * 100 : 50;
   return (
-    <section className="ios-analytics__card ios-analytics__hero" aria-label={eyebrow}>
-      <p className="ios-analytics__eyebrow">{eyebrow}</p>
-      <p className="ios-analytics__total" data-negative={summary.balance < 0 || undefined}>
-        {money(summary.balance)}
-      </p>
-      <p className="ios-analytics__caption">
-        {tr("Entrate meno spese del periodo selezionato.")}
-      </p>
-
-      <div
-        className="ios-analytics__split"
-        role="img"
-        aria-label={`${tr("Entrate")} ${Math.round(incomeShare)}%`}
-      >
-        <span style={{ width: `${incomeShare}%` }} data-kind="income" />
-        <span style={{ width: `${100 - incomeShare}%` }} data-kind="expense" />
+    <dl className="fs-pair">
+      <div data-kind="expense">
+        <dt>{tr("Uscite")}</dt>
+        <dd>{money(summary.expense)}</dd>
       </div>
+      <div data-kind="income">
+        <dt>{tr("Entrate")}</dt>
+        <dd>{money(summary.income)}</dd>
+      </div>
+      {balance && (
+        <div>
+          <dt>{tr("Bilancio")}</dt>
+          <dd>{money(summary.balance)}</dd>
+        </div>
+      )}
+    </dl>
+  );
+}
 
-      <dl className="ios-analytics__legend">
-        <div data-kind="income">
-          <dt>{tr("Entrate")}</dt>
-          <dd>{money(summary.income)}</dd>
-        </div>
-        <div data-kind="expense">
-          <dt>{tr("Spese")}</dt>
-          <dd>{money(summary.expense)}</dd>
-        </div>
-      </dl>
+/** Balance of a period as the big figure of the page. */
+export function BalanceHero({
+  eyebrow,
+  summary,
+  figureRef,
+}: {
+  eyebrow: string;
+  summary: Summary;
+  figureRef?: Ref<HTMLDivElement>;
+}) {
+  useTranslation();
+  return (
+    <section className="fs-hero" aria-label={eyebrow}>
+      <p className="fs-eyebrow">{eyebrow}</p>
+      <div ref={figureRef}>
+        <MoneyFigure cents={summary.balance} />
+      </div>
+      <p className="fs-meta">{tr("Entrate meno spese del periodo selezionato.")}</p>
+      <KindFigures summary={summary} />
     </section>
   );
 }
 
-/** Monthly budget as a grouped row with a meter (current month only). */
-export function BudgetSection({
+/**
+ * What is left of the monthly budget as the big figure (current month only).
+ * The page wash follows data-tone: tint, orange from 85%, red over the limit.
+ */
+export function BudgetHero({
   limit,
-  spent,
-  className = "",
+  summary,
+  daysLeft,
+  figureRef,
 }: {
   limit: number;
-  spent: number;
-  className?: string;
+  summary: Summary;
+  daysLeft: number;
+  figureRef?: Ref<HTMLDivElement>;
 }) {
   useTranslation();
   const money = useMoney();
+  const spent = summary.expense;
   const status = budgetStatus(limit, spent);
-  const state = status.remaining < 0 ? "danger" : status.progress >= 80 ? "warning" : "ok";
+  const over = status.remaining < 0;
+  const tone = over ? "danger" : status.progress >= 85 ? "warning" : "ok";
   return (
-    <section className={`ios-analytics__section ${className}`.trim()}>
-      <h2 className="ios-analytics__section-title">{tr("Budget del mese")}</h2>
-      <div className="ios-analytics__card ios-analytics__list">
-        <div
-          className="ios-analytics__row ios-analytics__row--static ios-analytics__row--meter et-budget"
-          data-state={state}
-          role="progressbar"
-          aria-label={tr("Budget mensile utilizzato")}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(status.progress)}
-          aria-valuetext={tr("Spesi {{spent}} su {{limit}}", {
-            spent: money(spent),
-            limit: money(limit),
-          })}
-        >
-          <span className="ios-analytics__row-icon" aria-hidden="true">
-            <Wallet size={16} strokeWidth={2.2} />
-          </span>
-          <span className="ios-analytics__row-label">
-            {status.remaining < 0 ? tr("Limite superato di") : tr("Ti resta da spendere")}
-            <small>
-              {tr("Spesi {{spent}} su {{limit}}", { spent: money(spent), limit: money(limit) })}
-            </small>
-          </span>
-          <span className="ios-analytics__row-value">{money(Math.abs(status.remaining))}</span>
-          <span className="ios-analytics__meter" aria-hidden="true">
-            <span style={{ width: `${status.progress}%` }} />
-          </span>
-        </div>
+    <section className="fs-hero" data-tone={tone} aria-label={tr("Budget del mese")}>
+      <p className="fs-eyebrow">{tr(over ? "Limite superato di" : "Ti restano")}</p>
+      <div ref={figureRef}>
+        <MoneyFigure cents={Math.abs(status.remaining)} />
       </div>
-      <p className="ios-analytics__footnote">
-        <span aria-hidden="true">{status.emoji}</span> {tr(status.message)}
+      <div
+        className="fs-progress"
+        role="progressbar"
+        aria-label={tr("Budget mensile utilizzato")}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(status.progress)}
+        aria-valuetext={tr("Spesi {{spent}} su {{limit}}", {
+          spent: money(spent),
+          limit: money(limit),
+        })}
+      >
+        {/* Slides in from the left: a transform, no layout at every frame. */}
+        <span style={{ translate: `${status.progress - 100}% 0` }} />
+      </div>
+      <p className="fs-meta">
+        {tr("Hai usato {{spent}} di {{limit}}", { spent: money(spent), limit: money(limit) })}
+        {" · "}
+        {tr("{{count}} giorni alla fine del mese", { count: daysLeft })}
       </p>
+      {tone !== "ok" && (
+        <p className="fs-meta" data-alert>
+          {tr(status.message)}
+        </p>
+      )}
+      <KindFigures summary={summary} balance />
     </section>
   );
 }
 
-/** Expenses by category: a pie of the shares, then one row per category as its legend. */
-export function CategorySpending({
+/** Where the money goes: one bar in the category colours, then the top ones as rows. */
+export const CategorySpending = memo(function CategorySpending({
   summary,
   categories,
-  className = "",
 }: {
   summary: Summary;
   categories: Map<string, Category>;
-  className?: string;
 }) {
   useTranslation();
   const money = useMoney();
+  const listId = useId();
+  const [expanded, setExpanded] = useState(false);
+  const items = useMemo(
+    () =>
+      summary.byCategory
+        .filter((item) => item.total > 0)
+        .sort((a, b) => b.total - a.total)
+        .map((item) => ({
+          id: item._id,
+          total: item.total,
+          name: categories.get(item._id)?.name ?? tr("Categoria"),
+          style: {
+            "--fs-color": categories.get(item._id)?.color,
+            "--fs-share": item.total,
+          } as CSSProperties,
+        })),
+    [summary.byCategory, categories],
+  );
+  const percent = numberFormatter(locale(), { style: "percent", maximumFractionDigits: 1 });
   return (
-    <section className={`ios-analytics__section ${className}`.trim()}>
-      <h2 className="ios-analytics__section-title">{tr("Spese per categoria")}</h2>
-      {!summary.expense ? (
-        <div className="ios-analytics__card">
-          <EmptyState
-            icon={<PieChart />}
-            title={tr("Nessuna spesa")}
-            text={tr("Le tue spese per categoria compariranno qui.")}
-          />
-        </div>
+    <section className="fs-section">
+      <div className="fs-section__head">
+        <h2 className="fs-section__title">{tr("Dove vanno i soldi")}</h2>
+        {items.length > TOP_CATEGORIES && (
+          <button
+            type="button"
+            className="fs-link"
+            aria-expanded={expanded}
+            aria-controls={listId}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {tr(expanded ? "Mostra meno" : "Tutte")}
+          </button>
+        )}
+      </div>
+      {!items.length ? (
+        <EmptyState
+          icon={<PieChart />}
+          title={tr("Nessuna spesa")}
+          text={tr("Le tue spese per categoria compariranno qui.")}
+        />
       ) : (
-        <div className="ios-analytics__card ios-analytics__list">
-          <div className="et-category-pie">
-            <Suspense fallback={null}>
-              <CategoryPieChart
-                slices={summary.byCategory.map((item) => {
-                  const category = categories.get(item._id);
-                  return {
-                    label: category?.name ?? tr("Categoria"),
-                    value: item.total,
-                    color: category?.color ?? "#8e8e93",
-                  };
-                })}
-              />
-            </Suspense>
+        <>
+          <div className="fs-split" aria-hidden="true">
+            {items.map((item) => (
+              <span key={item.id} style={item.style} />
+            ))}
           </div>
-          {summary.byCategory.map((item) => {
-            const category = categories.get(item._id);
-            const share = (item.total / summary.expense) * 100;
-            return (
-              <div
-                key={item._id}
-                className="ios-analytics__row ios-analytics__row--static et-category-row"
-                style={{ "--row-color": category?.color ?? "#8e8e93" } as CSSProperties}
-              >
-                <span className="ios-analytics__row-icon" aria-hidden="true">
-                  <Shapes size={16} strokeWidth={2.2} />
-                </span>
-                <span className="ios-analytics__row-label">
-                  {category?.name ?? tr("Categoria")}
-                  <small>
-                    {tr("{{share}}% delle spese", {
-                      share: numberFormatter(locale(), { maximumFractionDigits: 1 }).format(share),
-                    })}
-                  </small>
-                </span>
-                <span className="ios-analytics__row-value">{money(item.total)}</span>
-              </div>
-            );
-          })}
-        </div>
+          <ul id={listId} className="fs-rows">
+            {items.slice(0, expanded ? undefined : TOP_CATEGORIES).map((item, index) => (
+              <li key={item.id} className={index < TOP_CATEGORIES ? undefined : "ios-reveal"}>
+                <div className="fs-row" style={item.style}>
+                  <span className="fs-initial" aria-hidden="true">
+                    <Initial name={item.name} />
+                  </span>
+                  <span className="fs-row__text">
+                    <span className="fs-row__title">{item.name}</span>
+                  </span>
+                  <span className="fs-row__value">
+                    <span>{money(item.total)}</span>
+                    <small>{percent.format(item.total / summary.expense)}</small>
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-      <p className="ios-analytics__footnote">
-        {tr("Spese totali")}: {money(summary.expense)}
-      </p>
     </section>
   );
-}
+});

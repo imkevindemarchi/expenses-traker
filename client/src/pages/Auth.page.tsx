@@ -73,7 +73,7 @@ export default function AuthPage({ onLogin }: { onLogin: (user: User) => void })
   return (
     <AuthShell
       brand="Expenses Traker"
-      logo={<img src="/expenses-logo.png?v=2" alt="" />}
+      logo={<img src="/expenses-logo-288.webp" alt="" width={52} height={52} />}
       title={register ? tr("Crea il tuo account") : tr("Accedi al tuo account")}
       description={tr(register ? "Crea il tuo account per iniziare." : "Accedi per continuare.")}
       footer={

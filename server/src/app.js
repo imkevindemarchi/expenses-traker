@@ -571,6 +571,8 @@ app.get(
 app.use("/api", (req, res) => res.status(404).json({ message: "Endpoint non trovato." }));
 const clientDist = fileURLToPath(new URL("../../client/dist/", import.meta.url));
 if (existsSync(clientDist)) {
+  // The name of a built file changes with its content: it never needs to be asked again.
+  app.use("/assets", express.static(`${clientDist}/assets`, { immutable: true, maxAge: "1y" }));
   app.use(express.static(clientDist));
   app.get("/{*path}", (req, res) => res.sendFile(`${clientDist}/index.html`));
 }

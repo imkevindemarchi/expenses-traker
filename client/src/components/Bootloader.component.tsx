@@ -43,7 +43,7 @@ export default function Bootloader({ children }: { children: ReactNode }) {
               <div className="bootloader__orbit" />
               <div className="bootloader__orbit bootloader__orbit--inner" />
               <div className="bootloader__glass">
-                <img src="/expenses-logo.png?v=2" alt="" width={96} height={96} />
+                <img src="/expenses-logo-288.webp" alt="" width={96} height={96} />
               </div>
             </div>
             <p className="bootloader__brand">Expenses Traker</p>

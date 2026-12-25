@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
-const TOOLBAR_SELECTOR = ".mobile-floating-actions, .floating-actions";
+/** Not .fs-fab: on phones those actions float at the bottom. */
+const TOOLBAR_SELECTOR = ".mobile-floating-actions:not(.fs-fab), .floating-actions";
 const MOBILE_QUERY = "(max-width: 767px)";
 /** Screen-edge margin and the gap kept between the title and a button. */
 const EDGE = 14;

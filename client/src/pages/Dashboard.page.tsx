@@ -1,12 +1,20 @@
 import { lazy, Suspense, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Plus } from "lucide-react";
-import Header from "../components/Header.component";
+import { Plus } from "lucide-react";
 import FloatingButton from "../components/FloatingButton.component";
 import PeriodPicker from "../components/PeriodPicker.component";
 import EntryList from "../components/EntryList.component";
-import { BalanceHero, BudgetSection, CategorySpending } from "../components/MoneySummary.component";
-import { OverviewSkeleton, RowsSkeleton } from "../components/Skeletons.component";
+import { BalanceHero, BudgetHero, CategorySpending } from "../components/MoneySummary.component";
+import {
+  ChartBarsSkeleton,
+  OverviewSkeleton,
+  RowsSkeleton,
+} from "../components/Skeletons.component";
+import useLayoutMemory from "../hooks/useLayoutMemory.hook";
+import useScrolledPast from "../hooks/useScrolledPast.hook";
+import { useMoney } from "../contexts/currency.context";
+import { daysLeftInMonth } from "../utils/entry-days.util";
+import { recallLayout } from "../utils/layout-memory.util";
 import { today } from "../api";
 import { tr } from "../i18n";
 import type { Category, Entry, Subcategory, Summary, User } from "../types";
@@ -14,10 +22,12 @@ import "../styles/v2/Analytics.styles.css";
 import "../styles/v2/Expenses.styles.css";
 
 const DailyTrendChart = lazy(() =>
-  import("../components/MoneyCharts.component").then((module) => ({ default: module.DailyTrendChart })),
+  import("../components/MoneyCharts.component").then((module) => ({
+    default: module.DailyTrendChart,
+  })),
 );
 
-/** Monthly summary, laid out like Alice & Kevin Analytics. */
+/** Home: the month at a glance, straight on the page (v3/Fullscreen.styles.css). */
 export default function DashboardPage({
   user,
   month,
@@ -48,7 +58,16 @@ export default function DashboardPage({
   onSeeAll: () => void;
 }) {
   useTranslation();
-  const showBudget = month === today().slice(0, 7) && user.monthlyBudgetCents != null;
+  const money = useMoney();
+  const [figureRef, figurePast] = useScrolledPast();
+  const limit = month === today().slice(0, 7) ? user.monthlyBudgetCents : null;
+  const loading = summaryLoading || categoriesLoading;
+  const layoutKey = limit != null ? "home-budget" : "home";
+  const recent = useMemo(() => entries.slice(0, 5), [entries]);
+  useLayoutMemory(layoutKey, !loading && !entriesLoading, {
+    entries: recent,
+    spending: summary.byCategory.filter((item) => item.total > 0).length,
+  });
   const daily = useMemo(() => {
     const [year, number] = month.split("-").map(Number);
     const days = new Date(year, number, 0).getDate();
@@ -65,71 +84,86 @@ export default function DashboardPage({
   }, [month, summary.daily]);
 
   return (
-    <main className="analytics-page ios-analytics w-full pb-8 md:py-10">
+    <main className="analytics-page ios-analytics fs-page">
       <div className="analytics-content mx-auto flex w-full flex-col">
-        <Header title={tr("Riepilogo mensile")} />
+        <h1 className="sr-only">{tr("Riepilogo mensile")}</h1>
+        <PeriodPicker
+          value={month}
+          onChange={onMonthChange}
+          collapsed={figurePast}
+          detail={
+            loading ? undefined : money(limit != null ? limit - summary.expense : summary.balance)
+          }
+        />
 
-        <PeriodPicker value={month} onChange={onMonthChange} />
-
-        {summaryLoading || categoriesLoading ? (
-          <OverviewSkeleton budget={showBudget} layout="month" />
+        {loading ? (
+          <OverviewSkeleton budget={limit != null} />
         ) : (
-          <div className="ios-analytics__grid">
-            <BalanceHero eyebrow={tr("Bilancio del mese")} summary={summary} />
-
-            {showBudget && (
-              <BudgetSection
-                className="et-span-all"
-                limit={user.monthlyBudgetCents ?? 0}
-                spent={summary.expense}
+          <div className="fs-stack">
+            {limit != null ? (
+              <BudgetHero
+                limit={limit}
+                summary={summary}
+                daysLeft={daysLeftInMonth(today())}
+                figureRef={figureRef}
+              />
+            ) : (
+              <BalanceHero
+                eyebrow={tr("Bilancio del mese")}
+                summary={summary}
+                figureRef={figureRef}
               />
             )}
 
-            <section className="ios-analytics__section ios-analytics__chart-section et-pair">
-              <h2 className="ios-analytics__section-title">{tr("Andamento del mese")}</h2>
-              <div className="ios-analytics__card ios-analytics__chart">
-                <p className="ios-analytics__caption">
-                  {tr("Come si muove il tuo denaro, giorno per giorno.")}
-                </p>
-                <div className="ios-analytics__chart-canvas">
-                  {summary.count > 0 ? (
-                    <Suspense fallback={null}>
-                      <DailyTrendChart {...daily} />
-                    </Suspense>
-                  ) : (
-                    <p className="ios-analytics__empty">{tr("Nessun movimento nel mese.")}</p>
-                  )}
-                </div>
-              </div>
-            </section>
+            <CategorySpending summary={summary} categories={categories} />
 
-            <CategorySpending className="et-pair" summary={summary} categories={categories} />
-
-            {/* Latest movements: under the categories, across the whole width. */}
-            <section className="ios-analytics__section et-span-all">
-              <div className="ios-group__head">
-                <h2 className="ios-group__title">{tr("Ultimi movimenti")}</h2>
-                <button type="button" className="ios-group__action" onClick={onSeeAll}>
-                  {tr("Vedi tutti")}
-                  <ChevronRight size={15} strokeWidth={2.4} aria-hidden="true" className="inline" />
+            <section className="fs-section">
+              <div className="fs-section__head">
+                <h2 className="fs-section__title">{tr("Movimenti recenti")}</h2>
+                <button type="button" className="fs-link" onClick={onSeeAll}>
+                  {tr("Tutti")}
                 </button>
               </div>
               {entriesLoading ? (
-                <RowsSkeleton rows={5} list />
+                <div className="ios-skeleton" aria-hidden="true">
+                  <RowsSkeleton days={recallLayout(layoutKey).days ?? [2, 2, 1]} />
+                </div>
               ) : (
                 <EntryList
-                  entries={entries.slice(0, 5)}
+                  entries={recent}
                   categories={categories}
                   subcategories={subcategories}
                   onOpen={onOpenEntry}
                 />
               )}
             </section>
+
+            <section className="fs-section">
+              <div className="fs-section__head">
+                <h2 className="fs-section__title">{tr("Andamento del mese")}</h2>
+              </div>
+              <p className="fs-caption">{tr("Come si muove il tuo denaro, giorno per giorno.")}</p>
+              <div className="fs-chart">
+                {summary.count > 0 ? (
+                  <Suspense
+                    fallback={
+                      <div className="ios-skeleton" aria-hidden="true">
+                        <ChartBarsSkeleton />
+                      </div>
+                    }
+                  >
+                    <DailyTrendChart {...daily} />
+                  </Suspense>
+                ) : (
+                  <p className="fs-empty">{tr("Nessun movimento nel mese.")}</p>
+                )}
+              </div>
+            </section>
           </div>
         )}
       </div>
 
-      <div className="mobile-floating-actions fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+      <div className="mobile-floating-actions fs-fab fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
         <FloatingButton
           alwaysVisibleOnMobile
           ariaLabel={tr("Nuovo movimento")}

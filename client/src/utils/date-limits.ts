@@ -44,3 +44,10 @@ export function isSelectablePeriod(value: string, current: string): boolean {
     value <= current
   );
 }
+
+/** The month ("2026-12") or year ("2026") before or after a period. */
+export function shiftPeriod(value: string, step: 1 | -1): string {
+  const [year, month] = value.split("-").map(Number);
+  if (!month) return String(year + step);
+  return new Date(Date.UTC(year, month - 1 + step, 1)).toISOString().slice(0, 7);
+}

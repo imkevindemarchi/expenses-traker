@@ -1,6 +1,5 @@
-import { numberFormatter } from "../utils/formatters.util";
-import { useMoney, CURRENCIES, CURRENCY_SYMBOLS } from "../contexts/currency.context";
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { CURRENCIES, CURRENCY_SYMBOLS, CurrencyContext } from "../contexts/currency.context";
+import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
@@ -14,10 +13,10 @@ import {
   LockKeyhole,
   Upload,
   UserRound,
-  Wallet,
 } from "lucide-react";
+import useLayoutMemory from "../hooks/useLayoutMemory.hook";
 import { api } from "../api";
-import { tr, locale } from "../i18n";
+import { tr } from "../i18n";
 import type { User } from "../types";
 import Header from "../components/Header.component";
 import FloatingButton from "../components/FloatingButton.component";
@@ -26,17 +25,17 @@ import Modal from "../components/Modal.component";
 import ChoiceList from "../components/ChoiceList.component";
 import DeleteConfirmModal from "../components/DeleteConfirmModal.component";
 import DangerZone from "../components/DangerZone.component";
+import MoneyFigure from "../components/MoneyFigure.component";
 import BudgetPicker from "../components/BudgetPicker.component";
 import "../styles/v2/Expenses.styles.css";
 
-const SPLIT_QUERY = "(min-width: 1024px)";
 const PASSWORD_FIELDS = [
   { key: "currentPassword", label: "Password attuale", autoComplete: "current-password" },
   { key: "newPassword", label: "Nuova password", autoComplete: "new-password" },
   { key: "confirmPassword", label: "Conferma nuova password", autoComplete: "new-password" },
 ] as const;
 
-/** Settings, laid out like Alice & Kevin: hero, then iOS grouped sections. */
+/** Settings, one column: the budget as the big figure, then iOS grouped forms. */
 export default function SettingsPage({
   user,
   onSaved,
@@ -50,7 +49,6 @@ export default function SettingsPage({
   onDeleted: () => void;
   onImported: () => void;
 }) {
-  const money = useMoney();
   const navigate = useNavigate();
   const location = useLocation();
   useTranslation();
@@ -74,22 +72,12 @@ export default function SettingsPage({
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
   const [importBusy, setImportBusy] = useState(false);
+  useLayoutMemory("settings", true);
   const importInput = useRef<HTMLInputElement>(null);
   const dataBusy = exportBusy || importBusy;
   const disabled = busy || deleteBusy || dataBusy;
-  const [wideSplit, setWideSplit] = useState(() => window.matchMedia(SPLIT_QUERY).matches);
-  useEffect(() => {
-    const query = window.matchMedia(SPLIT_QUERY);
-    const sync = () => setWideSplit(query.matches);
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-
   const budgetValue = Number(amount.replace(",", "."));
-  const budgetLabel =
-    amount.trim() !== "" && Number.isFinite(budgetValue)
-      ? numberFormatter(locale(), { style: "currency", currency }).format(budgetValue)
-      : tr("Nessun limite");
+  const hasBudget = amount.trim() !== "" && Number.isFinite(budgetValue);
 
   const importData = async (file: File) => {
     if (disabled) return;
@@ -205,10 +193,9 @@ export default function SettingsPage({
 
   const cellColor = (color: string) => ({ "--cell-color": color }) as CSSProperties;
 
-  // Data (export / import / delete): last on phones, under the budget on wide
-  // screens so the two columns stay balanced.
+  // Data (export / import / delete): actions, not a form, so full-width rows.
   const dataSection = (
-    <section id="settings-data" tabIndex={-1} className="ios-group">
+    <section id="settings-data" tabIndex={-1} className="ios-group fs-flat">
       <div className="ios-group__head">
         <h2 className="ios-group__title">{tr("I tuoi dati")}</h2>
       </div>
@@ -276,26 +263,26 @@ export default function SettingsPage({
   );
 
   return (
-    <main className="subscription-settings-page ios-settings w-full pb-8 md:py-10">
+    <main className="subscription-settings-page ios-settings fs-page">
       <Header title={tr("Impostazioni")} />
       <form
         id="account-settings-form"
-        className="ios-page ios-page--split"
+        className="ios-page"
         onSubmit={save}
         noValidate
         aria-busy={busy}
       >
         {/* Hero: the monthly budget, live while editing. */}
-        <section className="ios-hero ios-page__wide" aria-label={tr("Budget mensile")}>
-          <p className="ios-hero__eyebrow">
-            <Wallet size={17} aria-hidden="true" />
-            {tr("Budget mensile")}
-          </p>
-          <p className="ios-hero__value">
-            {budgetLabel}
-            {amount.trim() !== "" && <small>{tr("/ mese")}</small>}
-          </p>
-          <p className="ios-hero__caption">
+        <section className="fs-hero et-settings-hero" aria-label={tr("Budget mensile")}>
+          <p className="fs-eyebrow">{tr("Budget mensile")}</p>
+          {hasBudget ? (
+            <CurrencyContext.Provider value={currency}>
+              <MoneyFigure cents={Math.round(budgetValue * 100)} />
+            </CurrencyContext.Provider>
+          ) : (
+            <span className="fs-figure">{tr("Nessun limite")}</span>
+          )}
+          <p className="fs-meta">
             {tr("Il budget residuo compare solo nella panoramica del mese corrente.")}
           </p>
           <div className="ios-hero__pills">
@@ -303,164 +290,154 @@ export default function SettingsPage({
               <i aria-hidden="true" />
               {tr(`currency.${currency}`)} · {currency}
             </span>
-            {user.monthlyBudgetCents != null && (
-              <span className="ios-hero__pill" data-muted>
-                {tr("Limite attuale: {{amount}}", { amount: money(user.monthlyBudgetCents) })}
-              </span>
-            )}
           </div>
         </section>
 
-        <div className="ios-page__column">
-          <section id="settings-profile" tabIndex={-1} className="ios-group">
-            <div className="ios-group__head">
-              <h2 className="ios-group__title">{tr("Profilo")}</h2>
-            </div>
-            <div className="ios-group__card">
-              {(["name", "surname"] as const).map((key) => (
-                <div key={key} className="ios-cell-block">
-                  <input
-                    id={`account-${key}`}
-                    placeholder={tr(key === "name" ? "Nome" : "Cognome")}
-                    aria-label={tr(key === "name" ? "Nome" : "Cognome")}
-                    autoComplete={key === "name" ? "given-name" : "family-name"}
-                    maxLength={60}
-                    disabled={disabled}
-                    value={profile[key]}
-                    onChange={(event) =>
-                      setProfile((value) => ({ ...value, [key]: event.target.value }))
-                    }
-                  />
-                  <UserRound size={18} className="mr-3 shrink-0 opacity-40" aria-hidden="true" />
-                </div>
-              ))}
-            </div>
-            <p className="ios-group__footer">
-              {tr("Aggiungi il tuo nome e cognome. Entrambi i campi sono facoltativi.")}
-            </p>
-          </section>
+        <section id="settings-profile" tabIndex={-1} className="ios-group">
+          <div className="ios-group__head">
+            <h2 className="ios-group__title">{tr("Profilo")}</h2>
+          </div>
+          <div className="ios-group__card">
+            {(["name", "surname"] as const).map((key) => (
+              <div key={key} className="ios-cell-block">
+                <input
+                  id={`account-${key}`}
+                  placeholder={tr(key === "name" ? "Nome" : "Cognome")}
+                  aria-label={tr(key === "name" ? "Nome" : "Cognome")}
+                  autoComplete={key === "name" ? "given-name" : "family-name"}
+                  maxLength={60}
+                  disabled={disabled}
+                  value={profile[key]}
+                  onChange={(event) =>
+                    setProfile((value) => ({ ...value, [key]: event.target.value }))
+                  }
+                />
+                <UserRound size={18} className="mr-3 shrink-0 opacity-40" aria-hidden="true" />
+              </div>
+            ))}
+          </div>
+          <p className="ios-group__footer">
+            {tr("Aggiungi il tuo nome e cognome. Entrambi i campi sono facoltativi.")}
+          </p>
+        </section>
 
-          <section id="settings-budget" tabIndex={-1} className="ios-group">
-            <div className="ios-group__head">
-              <h2 className="ios-group__title">{tr("Valuta")}</h2>
-            </div>
-            <div className="ios-group__card">
-              <button
-                type="button"
-                className="ios-cell"
-                disabled={disabled}
-                aria-haspopup="dialog"
-                aria-expanded={currencyOpen}
-                onClick={() => setCurrencyOpen(true)}
-              >
-                <span className="ios-cell__icon" style={cellColor("#34c759")}>
-                  <Banknote aria-hidden="true" />
-                </span>
-                <span className="ios-cell__label">{tr("Valuta dell’account")}</span>
-                <span className="ios-cell__value">
-                  {currency}
-                  <ChevronRight
-                    size={17}
-                    strokeWidth={2.4}
-                    className="ios-cell__chevron"
-                    aria-hidden="true"
-                  />
-                </span>
-              </button>
-            </div>
-            <p className="ios-group__footer">
-              {tr("Cambiare valuta non converte gli importi già registrati.")}
-            </p>
-          </section>
-          <BudgetPicker
-            value={amount}
-            currencySymbol={CURRENCY_SYMBOLS[currency] ?? currency}
-            disabled={disabled}
-            error={error ? tr(error) : undefined}
-            onChange={(next) => {
-              setAmount(next);
-              setError("");
-            }}
-          />
-          {wideSplit && dataSection}
-        </div>
+        <section id="settings-budget" tabIndex={-1} className="ios-group">
+          <div className="ios-group__head">
+            <h2 className="ios-group__title">{tr("Valuta")}</h2>
+          </div>
+          <div className="ios-group__card">
+            <button
+              type="button"
+              className="ios-cell"
+              disabled={disabled}
+              aria-haspopup="dialog"
+              aria-expanded={currencyOpen}
+              onClick={() => setCurrencyOpen(true)}
+            >
+              <span className="ios-cell__icon" style={cellColor("#34c759")}>
+                <Banknote aria-hidden="true" />
+              </span>
+              <span className="ios-cell__label">{tr("Valuta dell’account")}</span>
+              <span className="ios-cell__value">
+                {currency}
+                <ChevronRight
+                  size={17}
+                  strokeWidth={2.4}
+                  className="ios-cell__chevron"
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
+          </div>
+          <p className="ios-group__footer">
+            {tr("Cambiare valuta non converte gli importi già registrati.")}
+          </p>
+        </section>
+        <BudgetPicker
+          value={amount}
+          currencySymbol={CURRENCY_SYMBOLS[currency] ?? currency}
+          disabled={disabled}
+          error={error ? tr(error) : undefined}
+          onChange={(next) => {
+            setAmount(next);
+            setError("");
+          }}
+        />
 
-        <div className="ios-page__column">
-          <section id="settings-security" tabIndex={-1} className="ios-group">
-            <div className="ios-group__head">
-              <h2 className="ios-group__title">{tr("Sicurezza")}</h2>
-            </div>
-            <div className="ios-group__card">
-              <button
-                type="button"
-                className="ios-cell"
-                disabled={disabled}
-                aria-expanded={showPasswords}
-                aria-controls="account-password-fields"
-                onClick={() => setShowPasswords((value) => !value)}
-              >
-                <span className="ios-cell__icon" style={cellColor("#8e8e93")}>
-                  <LockKeyhole aria-hidden="true" />
-                </span>
-                <span className="ios-cell__label">{tr("Cambia password")}</span>
-                <span className="ios-cell__value">
-                  <ChevronRight
-                    size={17}
-                    strokeWidth={2.4}
-                    className="ios-cell__chevron"
-                    aria-hidden="true"
-                  />
-                </span>
-              </button>
-              {showPasswords && (
-                <div id="account-password-fields" className="ios-reveal">
-                  {PASSWORD_FIELDS.map(({ key, label, autoComplete }, index) => (
-                    <div key={key} className="ios-cell-block">
-                      <input
-                        id={`account-${key}`}
-                        type={revealPasswords ? "text" : "password"}
-                        placeholder={tr(label)}
-                        aria-label={tr(label)}
-                        autoComplete={autoComplete}
-                        value={passwords[key]}
-                        disabled={disabled}
-                        onChange={(event) => {
-                          setPasswords((value) => ({ ...value, [key]: event.target.value }));
-                          setPasswordError("");
-                        }}
-                      />
-                      {index === 0 && (
-                        <button
-                          type="button"
-                          className="ios-cell-block__button"
-                          aria-label={tr(revealPasswords ? "Nascondi password" : "Mostra password")}
-                          aria-pressed={revealPasswords}
-                          onClick={() => setRevealPasswords((value) => !value)}
-                        >
-                          {revealPasswords ? <EyeOff size={19} /> : <Eye size={19} />}
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            {passwordError && (
-              <p role="alert" className="ios-group__error">
-                {tr(passwordError)}
-              </p>
+        <section id="settings-security" tabIndex={-1} className="ios-group">
+          <div className="ios-group__head">
+            <h2 className="ios-group__title">{tr("Sicurezza")}</h2>
+          </div>
+          <div className="ios-group__card">
+            <button
+              type="button"
+              className="ios-cell"
+              disabled={disabled}
+              aria-expanded={showPasswords}
+              aria-controls="account-password-fields"
+              onClick={() => setShowPasswords((value) => !value)}
+            >
+              <span className="ios-cell__icon" style={cellColor("#8e8e93")}>
+                <LockKeyhole aria-hidden="true" />
+              </span>
+              <span className="ios-cell__label">{tr("Cambia password")}</span>
+              <span className="ios-cell__value">
+                <ChevronRight
+                  size={17}
+                  strokeWidth={2.4}
+                  className="ios-cell__chevron"
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
+            {showPasswords && (
+              <div id="account-password-fields" className="ios-reveal">
+                {PASSWORD_FIELDS.map(({ key, label, autoComplete }, index) => (
+                  <div key={key} className="ios-cell-block">
+                    <input
+                      id={`account-${key}`}
+                      type={revealPasswords ? "text" : "password"}
+                      placeholder={tr(label)}
+                      aria-label={tr(label)}
+                      autoComplete={autoComplete}
+                      value={passwords[key]}
+                      disabled={disabled}
+                      onChange={(event) => {
+                        setPasswords((value) => ({ ...value, [key]: event.target.value }));
+                        setPasswordError("");
+                      }}
+                    />
+                    {index === 0 && (
+                      <button
+                        type="button"
+                        className="ios-cell-block__button"
+                        aria-label={tr(revealPasswords ? "Nascondi password" : "Mostra password")}
+                        aria-pressed={revealPasswords}
+                        onClick={() => setRevealPasswords((value) => !value)}
+                      >
+                        {revealPasswords ? <EyeOff size={19} /> : <Eye size={19} />}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
-            <p className="ios-group__footer">
-              {tr(
-                "Usa almeno 10 caratteri. Dopo il cambio, le altre sessioni dovranno accedere di nuovo.",
-              )}
+          </div>
+          {passwordError && (
+            <p role="alert" className="ios-group__error">
+              {tr(passwordError)}
             </p>
-          </section>
+          )}
+          <p className="ios-group__footer">
+            {tr(
+              "Usa almeno 10 caratteri. Dopo il cambio, le altre sessioni dovranno accedere di nuovo.",
+            )}
+          </p>
+        </section>
 
-          <AppearanceSettings />
+        <AppearanceSettings />
 
-          {!wideSplit && dataSection}
-        </div>
+        {dataSection}
       </form>
 
       <Modal

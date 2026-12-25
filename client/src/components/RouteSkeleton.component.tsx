@@ -1,41 +1,49 @@
-import { useLocation } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import RouteLoadingNavigation from "./RouteLoadingNavigation.component";
 import Header from "./Header.component";
+import FloatingButton from "./FloatingButton.component";
+import PeriodPicker from "./PeriodPicker.component";
 import { OverviewSkeleton, SettingsSkeleton } from "./Skeletons.component";
 import { annualYear } from "../utils/annual-year";
 import { today } from "../api";
 import { tr } from "../i18n";
 import { ROUTE_PATHS } from "../routes/routes.config";
-import { CalendarRange, ChevronDown } from "lucide-react";
+import { requestPaletteAction } from "../utils/command-palette.util";
+import { Plus } from "lucide-react";
 import "../styles/v2/Analytics.styles.css";
 import "../styles/v2/Expenses.styles.css";
 
 /** The lazy pages (annual summary, settings) while their code loads. */
 function RouteSkeletonContent() {
   useTranslation();
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
+  const [params, setParams] = useSearchParams();
   if (pathname === ROUTE_PATHS.annual)
     return (
-      <main className="analytics-page ios-analytics w-full pb-8 md:py-10">
+      <main className="analytics-page ios-analytics fs-page">
         <div className="analytics-content mx-auto flex w-full flex-col">
-          <Header title={tr("Riepilogo annuale")} />
-          <div className="ios-analytics__period-dock" aria-hidden="true">
-            <span className="ios-analytics__period">
-              <CalendarRange size={18} strokeWidth={2} />
-              <span className="ios-analytics__period-label">
-                {annualYear(new URLSearchParams(search).get("year"), Number(today().slice(0, 4)))}
-              </span>
-              <ChevronDown size={16} strokeWidth={2.4} />
-            </span>
-          </div>
-          <OverviewSkeleton layout="year" />
+          <h1 className="sr-only">{tr("Riepilogo annuale")}</h1>
+          <PeriodPicker
+            mode="year"
+            value={annualYear(params.get("year"), Number(today().slice(0, 4)))}
+            onChange={(year) => setParams({ year })}
+          />
+          <OverviewSkeleton year />
+        </div>
+        <div className="mobile-floating-actions fs-fab fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
+          <FloatingButton
+            alwaysVisibleOnMobile
+            ariaLabel={tr("Nuovo movimento")}
+            icon={<Plus size={28} />}
+            onClick={() => requestPaletteAction({ type: "new-entry" })}
+          />
         </div>
       </main>
     );
   if (pathname === ROUTE_PATHS.settings)
     return (
-      <main className="subscription-settings-page ios-settings w-full pb-8 md:py-10">
+      <main className="subscription-settings-page ios-settings fs-page">
         <Header title={tr("Impostazioni")} />
         <SettingsSkeleton />
       </main>

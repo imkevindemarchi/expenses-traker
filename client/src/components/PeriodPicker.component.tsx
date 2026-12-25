@@ -1,28 +1,33 @@
 import { dateFormatter } from "../utils/formatters.util";
-import { isSelectablePeriod } from "../utils/date-limits";
+import { isSelectablePeriod, shiftPeriod } from "../utils/date-limits";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, CalendarRange, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { locale, tr } from "../i18n";
 import { today } from "../api";
 import Modal from "./Modal.component";
 import Button from "./Button.component";
 
 /**
- * Month / year of a summary: the Alice & Kevin period pill (above the tab
- * bar on phones), opening a sheet with the months or years as tiles.
+ * Month / year of a page: a glass capsule between two round arrows, pinned at
+ * the top. The capsule opens a sheet with the months or years as tiles.
  */
 export default function PeriodPicker({
   value,
   onChange,
   mode = "month",
   inline = false,
+  detail,
+  collapsed = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   mode?: "month" | "year";
-  /** In the page flow (pages whose bottom dock already holds the search field). */
+  /** In the page flow, under a large title, instead of pinned at the top. */
   inline?: boolean;
+  /** The big figure of the page, shown in the capsule once it has scrolled away. */
+  detail?: string;
+  collapsed?: boolean;
 }) {
   useTranslation();
   const annual = mode === "year";
@@ -56,11 +61,23 @@ export default function PeriodPicker({
 
   return (
     <>
-      {/* Period: a glass pill above the tab bar on phones (like the search field). */}
-      <div className={inline ? "et-period-inline" : "ios-analytics__period-dock"}>
+      <div
+        className="fs-period"
+        data-inline={inline || undefined}
+        data-collapsed={(collapsed && Boolean(detail)) || undefined}
+      >
         <button
           type="button"
-          className="ios-analytics__period"
+          className="fs-period__step fs-glass"
+          aria-label={tr(annual ? "Anno precedente" : "Mese precedente")}
+          disabled={!isSelectablePeriod(shiftPeriod(value, -1), current)}
+          onClick={() => select(shiftPeriod(value, -1))}
+        >
+          <ChevronLeft strokeWidth={2.2} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="fs-period__label fs-glass"
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-label={
@@ -73,13 +90,17 @@ export default function PeriodPicker({
             setOpen(true);
           }}
         >
-          {annual ? (
-            <CalendarRange size={18} strokeWidth={2} aria-hidden="true" />
-          ) : (
-            <CalendarDays size={18} strokeWidth={2} aria-hidden="true" />
-          )}
-          <span className="ios-analytics__period-label">{label}</span>
-          <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
+          <span>{label}</span>
+          {collapsed && detail && <span className="fs-period__detail">{detail}</span>}
+        </button>
+        <button
+          type="button"
+          className="fs-period__step fs-glass"
+          aria-label={tr(annual ? "Anno successivo" : "Mese successivo")}
+          disabled={!isSelectablePeriod(shiftPeriod(value, 1), current)}
+          onClick={() => select(shiftPeriod(value, 1))}
+        >
+          <ChevronRight strokeWidth={2.2} aria-hidden="true" />
         </button>
       </div>
 

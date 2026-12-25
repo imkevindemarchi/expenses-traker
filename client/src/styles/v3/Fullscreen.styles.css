@@ -1,0 +1,731 @@
+/* ==========================================================================
+   Full screen — pages without wrappers (iOS / Liquid Glass)
+   - content sits straight on the page background: spacing, large type and
+     hairlines give the structure, never a card
+   - a soft wash of the app tint at the top; glass only on floating chrome
+   - phones first; on wide screens the same structure in a centred column
+   The --fs-* tokens and .fs-* classes carry no page logic, so Alice & Kevin
+   and Gym Traker can use them as they are.
+   ========================================================================== */
+@property --fs-wash {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+:root {
+  /* Layout */
+  --fs-gutter: 20px;
+  --fs-column: 720px;
+  --fs-section-gap: 34px;
+  /* Type */
+  --fs-font: var(--lg-font-rounded);
+  --fs-figure: 76px;
+  --fs-figure-compact: 46px;
+  /* Rows */
+  --fs-row: 58px;
+  --fs-initial: 36px;
+  --fs-initial-radius: 11px;
+  /* Floating chrome */
+  --fs-bar-top: calc(var(--app-safe-top, 0px) + 10px);
+  --fs-bar: 44px;
+  --fs-fab: 60px;
+  /* Day headers stop right under the floating bar. */
+  --fs-sticky-top: calc(var(--fs-bar-top) + var(--fs-bar) + 8px);
+}
+:root,
+[data-theme="light"] {
+  --fs-separator: rgb(0 0 0 / 8%);
+  --fs-track: rgb(0 0 0 / 6%);
+  --fs-expense: color-mix(in srgb, var(--color-danger) 88%, #000);
+  --fs-income: var(--lg-tint);
+  --fs-warning: color-mix(in srgb, var(--color-warning) 76%, #000);
+}
+[data-theme="dark"] {
+  --fs-separator: rgb(255 255 255 / 9%);
+  --fs-track: rgb(255 255 255 / 10%);
+  --fs-expense: color-mix(in srgb, var(--color-danger) 84%, #fff);
+  --fs-income: var(--lg-tint);
+  --fs-warning: var(--color-warning);
+}
+@media (min-width: 768px) {
+  :root {
+    --fs-bar-top: 26px;
+  }
+}
+
+/* ---------- Background: two radial washes that scroll away with the page ---------- */
+.app-layout {
+  --fs-wash: var(--lg-tint-fill);
+}
+.app-layout:has(.fs-hero[data-tone="warning"]) {
+  --fs-wash: var(--color-warning);
+}
+.app-layout:has(.fs-hero[data-tone="danger"]) {
+  --fs-wash: var(--color-danger);
+}
+html .app-layout > .lg-wallpaper,
+html .auth-shell > .auth-backdrop {
+  /* v2/Legacy hides the wallpaper with !important. */
+  display: block !important;
+  inset: 0 0 auto;
+  height: 420px;
+  background:
+    radial-gradient(
+      90% 70% at 20% 0%,
+      color-mix(in srgb, var(--fs-wash) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 60% at 100% 10%,
+      color-mix(in srgb, var(--fs-wash) 16%, transparent),
+      transparent 70%
+    );
+}
+html .app-layout > .lg-wallpaper {
+  transition: --fs-wash 700ms ease;
+}
+html .auth-shell > .auth-backdrop {
+  --fs-wash: var(--auth-tint);
+  filter: none;
+  opacity: 1;
+}
+
+/* ---------- Page column ---------- */
+html .lg-page > main.fs-page {
+  width: 100%;
+  max-width: var(--fs-column) !important;
+  margin-inline: auto;
+}
+.fs-page > .analytics-content {
+  gap: 0;
+}
+.fs-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fs-section-gap);
+}
+@media (max-width: 767px) {
+  html .app-page-container.app-page-container:has(.fs-page) {
+    padding-inline: max(var(--fs-gutter), env(safe-area-inset-left, 0px))
+      max(var(--fs-gutter), env(safe-area-inset-right, 0px)) !important;
+  }
+  /* An opacity on the page would switch off the blur of the glass inside it. */
+  .lg-page[data-enter]:has(.fs-page) {
+    animation: none;
+  }
+}
+
+/* ---------- Glass: capsules and circles floating over the content ---------- */
+.fs-glass {
+  border: 0.5px solid var(--lg-glass-rim-low);
+  border-radius: 999px;
+  background-color: var(--lg-glass-fill-clear);
+  -webkit-backdrop-filter: blur(var(--lg-chrome-blur, 14px)) saturate(180%);
+  backdrop-filter: blur(var(--lg-chrome-blur, 14px)) saturate(180%);
+  box-shadow:
+    0 8px 22px -10px rgb(0 0 0 / 24%),
+    inset 0 1px 0.5px var(--lg-glass-rim);
+  color: var(--lg-label);
+}
+
+/* ---------- Period bar: round arrows and the month (or year) capsule ---------- */
+.fs-period {
+  position: sticky;
+  top: var(--fs-bar-top);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+.fs-period[data-inline] {
+  position: static;
+  margin: 10px 0 0;
+}
+.fs-period__step,
+.fs-period__label {
+  display: grid;
+  place-content: center;
+  place-items: center;
+  height: var(--fs-bar);
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale 380ms var(--lg-spring),
+    opacity 200ms ease;
+}
+.fs-period__step {
+  flex: none;
+  width: var(--fs-bar);
+}
+.fs-period__step > svg {
+  width: 21px;
+  height: 21px;
+}
+.fs-period__label {
+  min-width: 0;
+  padding: 0 18px;
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.fs-period__label > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The big figure once it has scrolled under the bar. */
+.fs-period__detail {
+  color: var(--lg-label);
+  font-family: var(--fs-font);
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  animation: fs-value-in 260ms var(--lg-spring, ease) both;
+}
+.fs-period[data-collapsed] .fs-period__label > span:first-child {
+  color: var(--lg-label-2);
+  font-size: 11px;
+  line-height: 13px;
+}
+@keyframes fs-value-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+:is(.fs-period__step, .fs-period__label):active:not(:disabled) {
+  scale: 0.94;
+}
+.fs-period__step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+:is(.fs-period__step, .fs-period__label, .fs-link, .fs-row):focus-visible {
+  outline: 2px solid var(--lg-tint);
+  outline-offset: 2px;
+}
+@media (min-width: 768px) {
+  .fs-period {
+    justify-content: center;
+  }
+  .fs-period[data-inline] {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Hero: one big figure ---------- */
+.fs-hero {
+  container-type: inline-size;
+  min-width: 0;
+  padding: 26px 0 0;
+}
+.fs-eyebrow {
+  margin: 0;
+  color: var(--lg-label-2);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.fs-figure {
+  display: block;
+  margin-top: 6px;
+  color: var(--lg-label);
+  font-family: var(--fs-font);
+  /* Only figures too long for the screen get smaller. */
+  font-size: min(var(--fs-figure), calc(100cqw / var(--fs-figure-width, 4)));
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.fs-figure small {
+  color: var(--lg-label-2);
+  font-size: 0.4em;
+  letter-spacing: -0.02em;
+}
+.fs-hero[data-tone="danger"] .fs-figure,
+.fs-figure[data-negative] {
+  color: var(--fs-expense);
+}
+.fs-hero--compact {
+  --fs-figure: var(--fs-figure-compact);
+  padding-top: 22px;
+}
+.fs-progress {
+  height: 6px;
+  margin-top: 18px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--fs-track);
+}
+.fs-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fs-tone, var(--lg-tint-fill));
+  transition: translate 700ms var(--lg-ease);
+}
+.fs-hero[data-tone="warning"] {
+  --fs-tone: var(--color-warning);
+}
+.fs-hero[data-tone="danger"] {
+  --fs-tone: var(--color-danger);
+}
+.fs-meta {
+  margin: 8px 0 0;
+  color: var(--lg-label-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.fs-meta[data-alert] {
+  margin-top: 2px;
+  font-weight: 600;
+}
+.fs-hero[data-tone="warning"] .fs-meta[data-alert] {
+  color: var(--fs-warning);
+}
+.fs-hero[data-tone="danger"] .fs-meta[data-alert] {
+  color: var(--fs-expense);
+}
+/* Inline figures: expenses, income, balance. */
+.fs-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 20px 0 0;
+}
+.fs-pair dt {
+  color: var(--lg-label-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+.fs-pair dd {
+  margin: 0;
+  color: var(--lg-label);
+  font-family: var(--fs-font);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.fs-pair [data-kind="expense"] dd {
+  color: var(--fs-expense);
+}
+.fs-pair [data-kind="income"] dd {
+  color: var(--fs-income);
+}
+
+/* ---------- Sections ---------- */
+.fs-section {
+  min-width: 0;
+}
+.fs-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.fs-section__title {
+  margin: 0;
+  color: var(--lg-label);
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.fs-link {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--lg-tint);
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* A 44px touch target around the word. */
+.fs-link::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+/* ---------- Full-width rows ---------- */
+.fs-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fs-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* The pressed state reaches the edges of the screen. */
+  width: calc(100% + 2 * var(--fs-gutter));
+  min-height: var(--fs-row);
+  margin: 0 calc(-1 * var(--fs-gutter));
+  padding: 8px var(--fs-gutter);
+  border: 0;
+  background: none;
+  color: var(--lg-label);
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+button.fs-row {
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+button.fs-row:active {
+  background: var(--lg-fill);
+}
+:is(.fs-rows > * + * > .fs-row, .fs-rows > .fs-row + .fs-row)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: var(--fs-gutter);
+  left: var(--fs-gutter);
+  border-top: 0.5px solid var(--fs-separator);
+}
+.fs-initial {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--fs-initial);
+  height: var(--fs-initial);
+  border-radius: var(--fs-initial-radius);
+  background: color-mix(in srgb, var(--fs-color, var(--lg-tint)) 18%, transparent);
+  color: color-mix(in srgb, var(--fs-color, var(--lg-tint)) 82%, var(--lg-label));
+  font-size: 16px;
+  font-weight: 750;
+}
+.fs-row__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.fs-row__text > *,
+.fs-row__value > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fs-row__title,
+.fs-row__value {
+  font-size: 16px;
+  line-height: 21px;
+  font-weight: 600;
+}
+:is(.fs-row__text, .fs-row__value) > small {
+  display: block;
+  color: var(--lg-label-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+}
+.fs-row__value {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fs-row__value[data-kind="income"] {
+  color: var(--fs-income);
+}
+@media (min-width: 768px) {
+  .fs-row {
+    --fs-gutter: 12px;
+    border-radius: 14px;
+  }
+}
+@media (hover: hover) {
+  button.fs-row:hover {
+    background: color-mix(in srgb, var(--lg-fill) 60%, transparent);
+  }
+}
+
+/* ---------- One bar split in the colours of its parts ---------- */
+.fs-split {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  margin-bottom: 6px;
+}
+.fs-split > span {
+  flex: var(--fs-share, 1) 1 0;
+  min-width: 6px;
+  border-radius: 999px;
+  background: var(--fs-color, var(--lg-label-3));
+}
+
+/* ---------- Days: the header stays under the floating bar while its rows scroll ---------- */
+.fs-day + .fs-day {
+  margin-top: 14px;
+}
+.fs-day__title {
+  position: sticky;
+  top: var(--fs-sticky-top);
+  z-index: 56;
+  width: fit-content;
+  margin: 0;
+  padding: 6px 0 4px;
+  color: var(--lg-label-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+/* Scroll edge: the rows dissolve before they reach the day and the bar. */
+html .app-layout:has(.fs-page)::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: var(--desk-content-left, 0px);
+  z-index: 55;
+  height: calc(var(--fs-sticky-top) + 6px);
+  background: linear-gradient(
+    180deg,
+    var(--lg-bg) 0%,
+    color-mix(in srgb, var(--lg-bg) 82%, transparent) 70%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+/* With a day pinned, the edge stays solid down to the end of its text. */
+html .app-layout:has(.fs-day)::before {
+  height: calc(var(--fs-sticky-top) + 44px);
+  background: var(--lg-bg);
+  /* Opaque: a blur behind it is never seen, only paid for at every frame. */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent 100%);
+}
+html[data-scrolled] .app-layout:has(.fs-page)::before,
+html[data-scrolled] .fs-days__edge {
+  opacity: 1;
+}
+/* The day pushed out by the next one fades too, behind the bar. */
+.fs-days__edge {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: var(--desk-content-left, 0px);
+  z-index: 57;
+  height: var(--fs-sticky-top);
+  background: linear-gradient(180deg, var(--lg-bg) 72%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+/* ---------- Charts: straight on the page ---------- */
+.fs-chart {
+  position: relative;
+  height: 230px;
+}
+@media (min-width: 768px) {
+  .fs-chart {
+    height: 280px;
+  }
+}
+.fs-caption {
+  margin: -8px 0 12px;
+  color: var(--lg-label-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+.fs-empty {
+  display: grid;
+  height: 100%;
+  margin: 0;
+  place-items: center;
+  color: var(--lg-label-2);
+  font-size: 15px;
+}
+
+/* ---------- Forms: inset groups stay, on the same rhythm as the sections ---------- */
+.fs-page .ios-page {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fs-section-gap);
+  margin-top: 0;
+}
+.fs-page .ios-group__head {
+  padding: 0;
+}
+.fs-page .ios-group__title {
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+/* Beside the title without making its line any taller. */
+.fs-page .ios-group__action {
+  line-height: 20px;
+}
+.fs-page :is(.ios-cell, .ios-cell-block) {
+  min-height: 54px;
+}
+/* A group of actions is not a form: rows across the page, no card. */
+html .fs-page .fs-flat > .ios-group__card {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none !important;
+}
+.fs-flat .ios-cell {
+  min-height: var(--fs-row);
+  padding-inline: 0;
+}
+.fs-flat .ios-cell + .ios-cell::before {
+  left: 0;
+  border-color: var(--fs-separator);
+}
+.fs-flat > .ios-group__footer {
+  padding: 0;
+}
+
+/* ---------- Floating "+": bottom right on phones, in the toolbar on wide screens ---------- */
+html .mobile-floating-actions.fs-fab .floating-month-button.floating-month-button:last-child {
+  background-color: var(--lg-tint-fill) !important;
+  background-image: none !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 40%),
+    0 12px 24px -10px var(--lg-tint-fill) !important;
+}
+html
+  .mobile-floating-actions.fs-fab
+  .floating-month-button.floating-month-button:last-child
+  .floating-month-button__icon {
+  color: #fff !important;
+}
+@media (min-width: 768px) {
+  html[data-theme]
+    body
+    .mobile-floating-actions.fs-fab
+    .floating-month-button.floating-month-button.floating-month-button:last-child {
+    background-color: var(--lg-tint-fill) !important;
+  }
+}
+@media (max-width: 767px) {
+  html .mobile-floating-actions.fs-fab {
+    top: auto !important;
+    right: max(16px, env(safe-area-inset-right, 0px)) !important;
+    bottom: var(--fs-fab-bottom) !important;
+    z-index: 60 !important;
+    gap: 10px !important;
+    padding: 0 !important;
+    --fs-fab-bottom: calc(var(--lg-tabbar-offset) + 2px);
+    transition:
+      translate 380ms var(--lg-ease),
+      opacity 200ms ease;
+  }
+  /* The search field and its filters sit between the tab bar and the "+". */
+  html .app-layout:has(.lg-search-dock) .mobile-floating-actions.fs-fab {
+    --fs-fab-bottom: calc(var(--lg-tabbar-offset) + 60px);
+  }
+  html .mobile-floating-actions.fs-fab::before {
+    content: none;
+  }
+  html .mobile-floating-actions.fs-fab .floating-month-button.floating-month-button {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  html .mobile-floating-actions.fs-fab .floating-month-button.floating-month-button:last-child {
+    width: var(--fs-fab) !important;
+    height: var(--fs-fab) !important;
+  }
+  html .mobile-floating-actions.fs-fab .floating-month-button:last-child svg {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  /* A second action beside the "+" keeps the clear glass. */
+  html .mobile-floating-actions.fs-fab .floating-month-button.glass-surface:not(:last-child) {
+    background-color: var(--lg-glass-fill-clear) !important;
+    -webkit-backdrop-filter: blur(var(--lg-chrome-blur, 14px)) saturate(180%) !important;
+    backdrop-filter: blur(var(--lg-chrome-blur, 14px)) saturate(180%) !important;
+    box-shadow:
+      0 8px 24px -6px rgb(0 0 0 / 22%),
+      inset 0 1px 0.5px var(--lg-glass-rim) !important;
+  }
+  /* It follows the tab bar and steps aside while searching. */
+  html[data-tabbar-hidden]:not([data-search-focused]) .mobile-floating-actions.fs-fab[class] {
+    translate: 0 var(--lg-tabbar-drop) !important;
+  }
+  html[data-search-focused] .mobile-floating-actions.fs-fab {
+    opacity: 0;
+    pointer-events: none !important;
+  }
+  /* The last row always clears the tab bar and the "+". */
+  html body .app-layout--tabbar .app-page-container:has(.fs-fab) {
+    padding-bottom: calc(var(--lg-tabbar-offset) + var(--fs-fab) + 22px) !important;
+  }
+  html body .app-layout--tabbar .app-page-container:has(.fs-fab):has(.lg-search-dock) {
+    padding-bottom: calc(var(--lg-tabbar-offset) + 58px + var(--fs-fab) + 22px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .app-layout > .lg-wallpaper,
+  .fs-progress > span,
+  .fs-period__step,
+  .fs-period__label {
+    transition: none;
+  }
+  .fs-period__detail {
+    animation: none;
+  }
+}
+@media (min-width: 768px) {
+  .fs-page .et-categories__note {
+    margin-bottom: 18px;
+  }
+}
+
+/* ---------- Reduced motion, on every page: nothing moves, grows or turns; fades and colours stay ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *:not(:-webkit-autofill),
+  *::before,
+  *::after {
+    transition-property:
+      opacity, visibility, color, background-color, border-color, box-shadow !important;
+    transition-delay: 0s !important;
+  }
+  /* Their own transitions are !important too. */
+  html .lg-search-dock.lg-search-dock,
+  html .mobile-floating-actions.fs-fab {
+    transition-property: opacity !important;
+  }
+  html
+    body
+    :is(.mobile-floating-actions, .floating-actions)
+    .floating-month-button.floating-month-button.glass-surface {
+    transition-property: opacity, background-color !important;
+  }
+  html body .lg-field .lg-field__control.lg-field__control.lg-field__control,
+  html body .liquid-glass-interaction.liquid-glass-interaction.liquid-glass-interaction {
+    transition-property: opacity, background-color, border-color, box-shadow !important;
+  }
+}

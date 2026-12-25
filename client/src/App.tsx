@@ -6,7 +6,7 @@ import { ROUTE_PATHS, pageFromPath, safeReturnPath, type Page } from "./routes/r
 import { usePageTitle } from "./hooks/use-page-title.hook";
 import { useTranslation } from "react-i18next";
 import { tr } from "./i18n";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { PALETTE_ACTION_EVENT, type TPaletteAction } from "./utils/command-palette.util";
 import Initial from "./components/Initial.component";
 import { api, ApiError, today } from "./api";
@@ -301,7 +301,8 @@ export default function App() {
       setBusy(false);
     }
   };
-  const openEntry = (entry?: Entry) =>
+  // Stable: the memoised lists do not render again with every key typed in the search.
+  const openEntry = useCallback((entry?: Entry) => {
     setEntryEdit(
       entry
         ? {
@@ -316,6 +317,7 @@ export default function App() {
           }
         : { form: { kind: "expense", amount: "", date: today(), category: "", subcategory: "" } },
     );
+  }, []);
   const saveManage = async (event: FormEvent) => {
     event.preventDefault();
     if (!manageEdit) return;

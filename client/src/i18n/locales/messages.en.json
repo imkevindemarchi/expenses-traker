@@ -133,7 +133,6 @@
   "Movimenti": "Transactions",
   "Impostazioni": "Settings",
   "Budget mensile": "Monthly budget",
-  "Limite attuale: {{amount}}": "Current limit: {{amount}}",
   "Impostazioni salvate.": "Settings saved.",
   "Limite mensile non valido.": "Invalid monthly limit.",
   "Account non trovato.": "Account not found.",
@@ -305,5 +304,18 @@
   "Elimina definitivamente questo movimento.": "Permanently delete this entry.",
   "Elimina definitivamente questa categoria.": "Permanently delete this category.",
   "Elimina definitivamente questa sottocategoria.": "Permanently delete this subcategory.",
-  "Conferma eliminazione": "Confirm deletion"
+  "Conferma eliminazione": "Confirm deletion",
+  "Uscite": "Expenses",
+  "Bilancio": "Balance",
+  "Ti restano": "You have left",
+  "Hai usato {{spent}} di {{limit}}": "You’ve used {{spent}} of {{limit}}",
+  "{{count}} giorni alla fine del mese": "{{count}} days left this month",
+  "{{count}} giorni alla fine del mese_one": "{{count}} day left this month",
+  "{{count}} giorni alla fine del mese_other": "{{count}} days left this month",
+  "Dove vanno i soldi": "Where your money goes",
+  "Mostra meno": "Show less",
+  "Movimenti recenti": "Recent transactions",
+  "Ieri": "Yesterday",
+  "Mese precedente": "Previous month",
+  "Mese successivo": "Next month"
 }

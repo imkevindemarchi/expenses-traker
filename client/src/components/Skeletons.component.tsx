@@ -1,5 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Shape } from "./LoadingShapes.component";
+import { limitDays, recallLayout, type TLayoutKey } from "../utils/layout-memory.util";
+import { tr } from "../i18n";
 import "../styles/DangerZone.styles.css";
 import "../styles/v2/Pagination.styles.css";
 import "../styles/v2/Skeletons.styles.css";
@@ -7,8 +10,16 @@ import "../styles/Categories.styles.css";
 
 /**
  * Skeletons built on the real iOS markup of each page, so the loading state
- * has exactly the size, radius and rhythm of the content that replaces it.
+ * has exactly the size, radius and rhythm of the content that replaces it. What
+ * depends on the data (rows, days, cards, height of the hero) takes the shape the
+ * page had last time (utils/layout-memory.util.ts).
  */
+
+/** At most this many rows: the others would be far below the screen. */
+const MAX_ROWS = 20;
+const DEFAULT_DAYS = [2, 2, 1];
+
+const useLayout = (key: TLayoutKey) => useState(() => recallLayout(key))[0];
 
 /** A skeleton line inside a box as tall as the real line of text. */
 function TextLine({
@@ -34,111 +45,80 @@ function TextLine({
   );
 }
 
-function SectionTitle({ width }: { width: number }) {
-  return (
-    <div className="ios-analytics__section-title">
-      <TextLine line={28} width={width} height={18} />
-    </div>
-  );
-}
-
-/** Rows of an inset grouped list: icon, two lines, value (Movements, categories). */
+/** Full-width rows: initial, title and detail, value. By day for the movements. */
 export function RowsSkeleton({
-  rows,
-  meter = false,
-  chevron = true,
-  list = false,
-  wrapOnPhone = false,
-  pie = false,
+  rows = 0,
+  days,
+  detail = true,
 }: {
-  rows: number;
-  meter?: boolean;
-  /** Expenses by category: the pie on top of the rows, in the same card. */
-  pie?: boolean;
-  chevron?: boolean;
-  /** Movement rows: the card of EntryList (et-entry-list) instead of a stats list. */
-  list?: boolean;
-  /** The title wraps to a second line on phones (the Movements summary). */
-  wrapOnPhone?: boolean;
+  rows?: number;
+  /** Movements: the rows of each day, under its header. */
+  days?: number[];
+  /** The second line under the title. */
+  detail?: boolean;
 }) {
+  const row = (i: number) => (
+    <li key={i}>
+      <div className="fs-row">
+        <Shape width={36} height={36} />
+        <span className="fs-row__text">
+          <TextLine line={21} width={`${46 + ((i * 17) % 34)}%`} height={14} />
+          {detail && <TextLine line={18} width="34%" height={11} />}
+        </span>
+        <span className="fs-row__value ios-skeleton__value">
+          <TextLine line={21} width={72} height={14} />
+          {!detail && <TextLine line={18} width={34} height={11} />}
+        </span>
+      </div>
+    </li>
+  );
+  if (!days) return <ul className="fs-rows">{Array.from({ length: rows }, (_, i) => row(i))}</ul>;
   return (
-    <div className={`ios-analytics__card ${list ? "et-entry-list" : "ios-analytics__list"}`}>
-      {pie && (
-        <div className="et-category-pie">
-          <Shape width={184} height={184} round />
-        </div>
-      )}
-      {Array.from({ length: rows }, (_, i) => (
-        <div
-          key={i}
-          className={`ios-analytics__row ${chevron ? "" : "ios-analytics__row--static"} ${meter ? "ios-analytics__row--meter" : ""} ${list ? "et-entry-row" : ""}`}
-        >
-          <Shape width={30} height={30} />
-          <span className="ios-analytics__row-label">
-            <TextLine line={22} width={`${46 + ((i * 17) % 34)}%`} height={15} />
-            {wrapOnPhone && <TextLine line={22} width="40%" height={15} phoneOnly />}
-            <TextLine line={18} width="38%" height={11} />
-          </span>
-          <TextLine line={22} width={72} height={15} />
-          {chevron && <span />}
-          {meter && (
-            <span className="ios-analytics__meter">
-              <span style={{ width: `${30 + ((i * 15) % 60)}%`, background: "transparent" }} />
-            </span>
-          )}
-        </div>
+    <div className="fs-days">
+      {days.map((count, day) => (
+        <section key={day} className="fs-day">
+          <div className="fs-day__title">
+            <TextLine line={18} width={64 + (day % 4) * 14} height={11} />
+          </div>
+          <ul className="fs-rows">{Array.from({ length: count }, (_, i) => row(day + i))}</ul>
+        </section>
       ))}
     </div>
   );
 }
 
-/** The footnote under a section (.ios-analytics__footnote, 13/18). */
-function Footnote({ width }: { width: CSSProperties["width"] }) {
+function SectionHead({ width, link = false }: { width: number; link?: boolean }) {
   return (
-    <div className="ios-analytics__footnote">
-      <TextLine line={18} width={width} height={11} />
+    <div className="fs-section__head">
+      <TextLine line={25} width={width} height={17} />
+      {link && <TextLine line={20} width={40} height={12} />}
     </div>
   );
 }
 
-function ChartSkeleton({ titleWidth }: { titleWidth: number }) {
-  return (
-    <section className="ios-analytics__section ios-analytics__chart-section et-pair">
-      <SectionTitle width={titleWidth} />
-      <div className="ios-analytics__card ios-analytics__chart">
-        <div className="ios-analytics__caption">
-          <TextLine line={18} width="64%" height={11} />
-        </div>
-        <div className="ios-analytics__chart-canvas ios-skeleton__bars">
-          {[42, 68, 50, 82, 58, 92, 70, 84, 64, 76].map((height, i) => (
-            <Shape key={i} width="100%" height={`${height}%`} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+/** The hero as tall as last time: long amounts shrink, notes wrap, warnings come and go. */
+function useHeroSize(key: TLayoutKey): CSSProperties | undefined {
+  const { hero } = useLayout(key);
+  return hero?.width === window.innerWidth ? { height: hero.height } : undefined;
 }
 
-/** The balance hero: eyebrow, total, caption, income/expense split and legend. */
-function HeroSkeleton() {
+/** The big figure: eyebrow, amount, progress of the budget, inline figures. */
+function HeroSkeleton({ budget, layout }: { budget: boolean; layout: TLayoutKey }) {
   return (
-    <section className="ios-analytics__card ios-analytics__hero">
-      <TextLine line={20} width={140} height={14} />
-      <span className="ios-skeleton__text ios-skeleton__text--hero">
-        <Shape width="52%" height="78%" />
+    <section className="fs-hero" style={useHeroSize(layout)}>
+      <TextLine line={20} width={120} height={13} />
+      <span className="fs-figure">
+        <Shape width="68%" height="1em" />
       </span>
-      <TextLine line={18} width={240} height={11} />
-      <div className="ios-analytics__split">
-        <Shape width="48%" height={10} round />
-        <Shape width="52%" height={10} round />
+      {budget && <div className="fs-progress" />}
+      <div className="fs-meta">
+        <TextLine line={18} width="76%" height={11} />
       </div>
-      <div className="ios-analytics__legend">
-        {[0, 1].map((i) => (
+      <div className="fs-pair">
+        {Array.from({ length: budget ? 3 : 2 }, (_, i) => (
           <div key={i}>
-            <Shape width={10} height={10} round />
-            <Shape width="40%" height={14} />
-            <span className="ios-skeleton__push" />
-            <Shape width={84} height={16} />
+            <TextLine line={18} width={48} height={11} />
+            <TextLine line={28} width={88} height={18} />
           </div>
         ))}
       </div>
@@ -146,63 +126,62 @@ function HeroSkeleton() {
   );
 }
 
-/** Expenses by category: title, rows with their meter, total footnote. */
-function CategoriesSpendingSkeleton() {
+/** The bars alone, also while the code of the chart loads. */
+export function ChartBarsSkeleton() {
   return (
-    <section className="ios-analytics__section et-pair">
-      <SectionTitle width={190} />
-      <RowsSkeleton rows={4} pie chevron={false} />
-      <Footnote width={150} />
+    <div className="fs-chart ios-skeleton__bars">
+      {[42, 68, 50, 82, 58, 92, 70, 84, 64, 76].map((height, i) => (
+        <Shape key={i} width="100%" height={`${height}%`} />
+      ))}
+    </div>
+  );
+}
+
+function ChartSkeleton() {
+  return (
+    <section className="fs-section">
+      <SectionHead width={180} />
+      <div className="fs-caption">
+        <TextLine line={18} width="64%" height={11} />
+      </div>
+      <ChartBarsSkeleton />
     </section>
   );
 }
 
-/**
- * Summaries, section by section in the order of the pages:
- * month — hero, budget, chart, categories, latest movements ("See all");
- * year — hero, chart, categories, latest movements of the year.
- */
+/** Where the money goes: the split bar and the top three categories. */
+function CategoriesSpendingSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <section className="fs-section">
+      <SectionHead width={190} link={count > 3} />
+      <div className="fs-split">
+        <Shape width="100%" height={12} round />
+      </div>
+      <RowsSkeleton rows={Math.min(count, 3)} detail={false} />
+    </section>
+  );
+}
+
+/** Summaries, in the order of the pages: Home, or the year with its chart first. */
 export function OverviewSkeleton({
-  layout,
+  year = false,
   budget = false,
 }: {
-  layout: "month" | "year";
+  year?: boolean;
   budget?: boolean;
 }) {
+  const key = year ? "annual" : budget ? "home-budget" : "home";
+  const { spending, days = DEFAULT_DAYS } = useLayout(key);
   return (
-    <div className="ios-analytics__grid ios-skeleton" aria-hidden="true">
-      <HeroSkeleton />
-      {layout === "month" ? (
-        <>
-          {budget && (
-            <section className="ios-analytics__section et-span-all">
-              <SectionTitle width={160} />
-              <RowsSkeleton rows={1} meter chevron={false} />
-              <Footnote width="60%" />
-            </section>
-          )}
-          <ChartSkeleton titleWidth={180} />
-          <CategoriesSpendingSkeleton />
-          <section className="ios-analytics__section et-span-all">
-            <div className="ios-group__head">
-              <TextLine line={28} width={170} height={18} />
-              <span className="ios-group__action">
-                <TextLine line="1lh" width={70} height={13} />
-              </span>
-            </div>
-            <RowsSkeleton rows={5} list />
-          </section>
-        </>
-      ) : (
-        <>
-          <ChartSkeleton titleWidth={180} />
-          <CategoriesSpendingSkeleton />
-          <section className="ios-analytics__section et-span-all">
-            <SectionTitle width={210} />
-            <RowsSkeleton rows={5} list />
-          </section>
-        </>
-      )}
+    <div className="fs-stack ios-skeleton" aria-hidden="true">
+      <HeroSkeleton budget={budget} layout={key} />
+      {year && <ChartSkeleton />}
+      <CategoriesSpendingSkeleton count={spending} />
+      <section className="fs-section">
+        <SectionHead width={year ? 210 : 170} link={!year} />
+        <RowsSkeleton days={days} />
+      </section>
+      {!year && <ChartSkeleton />}
     </div>
   );
 }
@@ -210,11 +189,11 @@ export function OverviewSkeleton({
 /** The pager under a list: its real capsule, with the arrows and two lines. */
 function PagerSkeleton() {
   return (
-    <div className="pagination-surface lg-pager sm:mt-5">
+    <div className="pagination-surface lg-pager">
       <div className="lg-pager__capsule ios-skeleton__pager">
         <Shape width={44} height={44} round />
         <span>
-          <TextLine line={20} width={92} height={13} />
+          <TextLine line={20} width={108} height={13} />
           <TextLine line={16} width={72} height={10} />
         </span>
         <Shape width={44} height={44} round />
@@ -223,32 +202,38 @@ function PagerSkeleton() {
   );
 }
 
-/** Movements: filtered balance, the list, then the pager. */
+/** Movements: filtered balance, the days, then the pager. */
 export function EntriesSkeleton({ rows }: { rows: number }) {
+  const { days = Array.from({ length: 6 }, () => 2) } = useLayout("entries");
   return (
-    <div className="ios-analytics__grid et-entries ios-skeleton" aria-hidden="true">
-      <RowsSkeleton rows={1} chevron={false} wrapOnPhone />
-      <RowsSkeleton rows={Math.min(rows, 12)} list />
+    <div className="fs-stack et-entries ios-skeleton" aria-hidden="true">
+      <section className="fs-hero fs-hero--compact">
+        <TextLine line={20} width={210} height={13} />
+        <span className="fs-figure">
+          <Shape width={210} height="1em" />
+        </span>
+        <div className="fs-meta">
+          <TextLine line={18} width={96} height={11} />
+        </div>
+      </section>
+      <RowsSkeleton days={limitDays(days, Math.min(rows, MAX_ROWS))} />
       <PagerSkeleton />
     </div>
   );
 }
 
-/** A group footnote: its lines, plus the ones it wraps to on phones. */
-function FooterLines({ lines, phone = lines }: { lines: number; phone?: number }) {
-  const total = Math.max(lines, phone);
+/** A group footnote: the real text, unseen, gives its lines in every language and width. */
+function FooterLines({ text }: { text: string }) {
   return (
     <div className="ios-group__footer">
-      {Array.from({ length: total }, (_, i) => (
-        <TextLine
-          key={i}
-          line={18}
-          width={i === total - 1 ? "72%" : "100%"}
-          height={11}
-          // The extra phone lines sit before the last one, so desktop still ends short.
-          phoneOnly={i >= lines - 1 && i < total - 1}
-        />
-      ))}
+      <div className="ios-skeleton__copy">
+        <span>{text}</span>
+        <div>
+          {["96%", "72%", "84%", "60%"].map((width) => (
+            <TextLine key={width} line={18} width={width} height={11} />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -256,28 +241,29 @@ function FooterLines({ lines, phone = lines }: { lines: number; phone?: number }
 function GroupSkeleton({
   titleWidth,
   rows,
-  footer = false,
+  footer,
   actions = false,
-  phoneFooter,
-  className = "",
+  flat = false,
+  value = false,
   children,
 }: {
   titleWidth: number;
   rows: number;
-  /** The footnote, or how many lines it wraps to. */
-  footer?: boolean | number;
+  /** The text of the footnote. */
+  footer: string;
   /** Action rows (export, import, delete): the taller button cells, no chevron. */
   actions?: boolean;
-  /** Lines of the footnote on phones, where it wraps more. */
-  phoneFooter?: number;
-  className?: string;
+  /** Full-width rows instead of an inset card. */
+  flat?: boolean;
+  /** The current choice before the chevron. */
+  value?: boolean;
   /** What follows the footnote (the deletion card). */
   children?: ReactNode;
 }) {
   return (
-    <section className={`ios-group ${className}`.trim()}>
+    <section className={`ios-group ${flat ? "fs-flat" : ""}`.trim()}>
       <div className="ios-group__head">
-        <TextLine line={28} width={titleWidth} height={18} />
+        <TextLine line={25} width={titleWidth} height={17} />
       </div>
       <div className="ios-group__card">
         {Array.from({ length: rows }, (_, i) => (
@@ -294,14 +280,43 @@ function GroupSkeleton({
             ) : (
               <>
                 <TextLine line={22} width={`${40 + ((i * 19) % 36)}%`} height={15} />
-                <Shape width={9} height={14} />
+                <span className="ios-cell__value">
+                  {value && <Shape width={34} height={14} />}
+                  <span className="ios-skeleton__chevron">
+                    <Shape width={9} height={14} />
+                  </span>
+                </span>
               </>
             )}
           </div>
         ))}
       </div>
-      {footer !== false && <FooterLines lines={footer === true ? 1 : footer} phone={phoneFooter} />}
+      <FooterLines text={footer} />
       {children}
+    </section>
+  );
+}
+
+/** Name and surname: text fields, with their glyph at the end. */
+function ProfileSkeleton() {
+  return (
+    <section className="ios-group">
+      <div className="ios-group__head">
+        <TextLine line={25} width={80} height={17} />
+      </div>
+      <div className="ios-group__card">
+        {[72, 96].map((width) => (
+          <div key={width} className="ios-cell-block">
+            <TextLine line={52} width={width} height={15} />
+            <span className="mr-3 ml-auto">
+              <Shape width={18} height={18} round />
+            </span>
+          </div>
+        ))}
+      </div>
+      <FooterLines
+        text={tr("Aggiungi il tuo nome e cognome. Entrambi i campi sono facoltativi.")}
+      />
     </section>
   );
 }
@@ -330,56 +345,42 @@ function DangerZoneSkeleton() {
 }
 
 /** Settings "Your data": export, import, then the deletion of the account. */
-function DataSkeleton({ className }: { className: string }) {
+function DataSkeleton() {
   return (
     <GroupSkeleton
       titleWidth={90}
       rows={2}
-      footer={2}
-      phoneFooter={3}
+      footer={tr(
+        "L’importazione aggiunge categorie, sottocategorie e movimenti al tuo account. Importare più volte lo stesso backup può duplicare i movimenti.",
+      )}
       actions
-      className={className}
+      flat
     >
       <DangerZoneSkeleton />
     </GroupSkeleton>
   );
 }
 
-/** Categories: one card per category (icon, name, count, "Edit") with its rows. */
+/** Categories: one card each (initial, name, count, "Edit"), closed. */
 export function CategoriesSkeleton() {
+  const { cards = 6 } = useLayout("categories");
   return (
     <div className="et-categories ios-skeleton" aria-hidden="true">
-      {[2, 1, 2, 1, 2].map((rows, i) => (
+      {Array.from({ length: Math.min(cards, MAX_ROWS) }, (_, i) => (
         <section key={i} className="et-category-card">
           <div className="et-category-card__head">
             <Shape width={42} height={42} />
             <span className="et-category-card__copy">
-              <TextLine line={22} width={90 + (i % 3) * 30} height={16} />
+              <TextLine line={22} width={76 + (i % 3) * 20} height={14} />
               <TextLine line={18} width={100} height={11} />
             </span>
             {/* "Edit": the real pill. */}
             <span className="et-category-card__edit">
               <TextLine line="1lh" width={56} height={12} />
             </span>
-          </div>
-          <div className="et-category-card__list">
-            {Array.from({ length: rows }, (_, row) => (
-              <div className="ios-category" key={row}>
-                <div className="ios-cell ios-category__open">
-                  <Shape width={32} height={32} />
-                  <TextLine line={22} width={`${40 + ((row * 19 + i * 7) % 36)}%`} height={15} />
-                  <Shape width={9} height={14} />
-                </div>
-                <span className="ios-category__delete">
-                  <Shape width={17} height={17} />
-                </span>
-              </div>
-            ))}
-            {/* "New subcategory" */}
-            <div className="ios-cell ios-cell--action">
-              <Shape width={32} height={32} />
-              <TextLine line={22} width="62%" height={15} />
-            </div>
+            <span className="ios-skeleton__chevron ios-skeleton__chevron--down">
+              <Shape width={14} height={9} />
+            </span>
           </div>
         </section>
       ))}
@@ -387,77 +388,72 @@ export function CategoriesSkeleton() {
   );
 }
 
-/**
- * Settings: hero, then the grouped sections in two columns on wide screens
- * (profile, currency, monthly limit dial, data | security, appearance).
- */
+/** Settings: the monthly budget, then one column of grouped forms, data last. */
 export function SettingsSkeleton() {
+  const { t } = useTranslation();
   return (
-    <div className="ios-page ios-page--split ios-skeleton" aria-hidden="true">
-      <section className="ios-hero ios-page__wide">
-        <TextLine line={20} width={170} height={14} />
-        <span className="ios-skeleton__text ios-skeleton__text--hero">
-          <Shape width={180} height="78%" />
+    <div className="ios-page ios-skeleton" aria-hidden="true">
+      <section className="fs-hero et-settings-hero" style={useHeroSize("settings")}>
+        <TextLine line={20} width={130} height={13} />
+        <span className="fs-figure">
+          <Shape width="60%" height="1em" />
         </span>
-        <div className="ios-hero__caption">
-          <TextLine line={18} width={230} height={11} />
-          <TextLine line={18} width={150} height={11} phoneOnly />
+        <div className="fs-meta">
+          <TextLine line={18} width="88%" height={11} />
+          <TextLine line={18} width={96} height={11} phoneOnly />
         </div>
-        {/* Currency and current limit. */}
+        {/* Currency. */}
         <div className="ios-hero__pills">
           <span className="ios-hero__pill">
             <TextLine line="1lh" width={84} height={11} />
           </span>
-          <span className="ios-hero__pill" data-muted>
-            <TextLine line="1lh" width={132} height={11} />
-          </span>
         </div>
       </section>
-      <div className="ios-page__column">
-        <GroupSkeleton titleWidth={80} rows={2} footer phoneFooter={2} />
-        <GroupSkeleton titleWidth={70} rows={1} footer />
-        <section className="ios-group">
-          <div className="ios-group__head">
-            <TextLine line={28} width={190} height={18} />
+      <ProfileSkeleton />
+      <GroupSkeleton
+        titleWidth={70}
+        rows={1}
+        footer={tr("Cambiare valuta non converte gli importi già registrati.")}
+        value
+      />
+      <section className="ios-group">
+        <div className="ios-group__head">
+          <TextLine line={25} width={190} height={17} />
+        </div>
+        <div className="ios-group__card et-budget">
+          <div className="ios-amount">
+            <TextLine line="1.1em" width={190} height={44} />
           </div>
-          <div className="ios-group__card et-dial">
-            <div className="et-dial__row">
-              <span className="et-dial__unit" data-field="whole">
-                <Shape width="100%" height={64} />
-                <TextLine line={16} width={18} height={10} />
-              </span>
-              <span className="et-dial__sep" />
-              <span className="et-dial__unit" data-field="cents">
-                <Shape width="100%" height={64} />
-                <TextLine line={16} width={34} height={10} />
-              </span>
-            </div>
+        </div>
+        <FooterLines
+          text={tr("Vuoto: nessun limite. Il residuo compare nel riepilogo del mese corrente.")}
+        />
+      </section>
+      <GroupSkeleton
+        titleWidth={100}
+        rows={1}
+        footer={tr(
+          "Usa almeno 10 caratteri. Dopo il cambio, le altre sessioni dovranno accedere di nuovo.",
+        )}
+      />
+      <section className="ios-group">
+        <div className="ios-group__head">
+          <TextLine line={25} width={110} height={17} />
+        </div>
+        <div className="ios-group__card ios-group__card--padded lg-clarity">
+          <div className="lg-clarity__preview">
+            <Shape width="100%" height="100%" />
           </div>
-          <FooterLines lines={1} phone={2} />
-        </section>
-        <DataSkeleton className="ios-skeleton__split-only" />
-      </div>
-      <div className="ios-page__column">
-        <GroupSkeleton titleWidth={100} rows={1} footer phoneFooter={2} />
-        <section className="ios-group">
-          <div className="ios-group__head">
-            <TextLine line={28} width={110} height={18} />
+          <span className="lg-clarity__label">
+            <TextLine line="1lh" width="45%" height={13} />
+          </span>
+          <div className="lg-clarity__row">
+            <TextLine line={28} width="100%" height={8} />
           </div>
-          <div className="ios-group__card ios-group__card--padded lg-clarity">
-            <div className="lg-clarity__preview">
-              <Shape width="100%" height="100%" />
-            </div>
-            <span className="lg-clarity__label">
-              <TextLine line="1lh" width="45%" height={13} />
-            </span>
-            <div className="lg-clarity__row">
-              <TextLine line={28} width="100%" height={8} />
-            </div>
-          </div>
-          <FooterLines lines={1} phone={2} />
-        </section>
-        <DataSkeleton className="ios-skeleton__stack-only" />
-      </div>
+        </div>
+        <FooterLines text={t("settings.appearance.glassHint")} />
+      </section>
+      <DataSkeleton />
     </div>
   );
 }

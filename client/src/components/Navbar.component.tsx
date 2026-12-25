@@ -36,7 +36,7 @@ import { ROUTE_PATHS } from "../routes/routes.config";
 import type { User } from "../types";
 import type { LucideIcon } from "lucide-react";
 
-const LOGO_SRC = "/expenses-logo.png?v=2";
+const LOGO_SRC = "/expenses-logo-288.webp";
 
 interface INavbarProps {
   user: User;

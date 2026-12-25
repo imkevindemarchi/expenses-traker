@@ -1,7 +1,6 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ArcElement,
   BarElement,
   CategoryScale,
   Chart as ChartJS,
@@ -13,14 +12,13 @@ import {
   Tooltip,
   type ChartOptions,
 } from "chart.js";
-import { Bar, Line, Pie } from "react-chartjs-2";
+import { Bar, Line } from "react-chartjs-2";
 import { useMoney } from "../contexts/currency.context";
 import { useTheme } from "../hooks";
 import { tr } from "../i18n";
 import { INCOME_COLOR, EXPENSE_COLOR } from "../assets/constants/transaction-colors";
 
 ChartJS.register(
-  ArcElement,
   CategoryScale,
   LinearScale,
   PointElement,
@@ -40,6 +38,9 @@ function useChartOptions() {
     () => ({
       responsive: true,
       maintainAspectRatio: false,
+      ...(window.matchMedia("(prefers-reduced-motion: reduce)").matches && {
+        animation: false as const,
+      }),
       interaction: { intersect: false, mode: "index" as const },
       plugins: {
         legend: {
@@ -89,7 +90,7 @@ function useChartOptions() {
 }
 
 /** Daily income and expenses of a month. */
-export function DailyTrendChart({
+export const DailyTrendChart = memo(function DailyTrendChart({
   labels,
   income,
   expense,
@@ -139,10 +140,10 @@ export function DailyTrendChart({
       }}
     />
   );
-}
+});
 
 /** Monthly income and expenses of a year. */
-export function MonthlyBarsChart({
+export const MonthlyBarsChart = memo(function MonthlyBarsChart({
   labels,
   income,
   expense,
@@ -179,63 +180,4 @@ export function MonthlyBarsChart({
       }}
     />
   );
-}
-
-/** Expenses by category as a pie: one slice per category, in its color. */
-export function CategoryPieChart({
-  slices,
-}: {
-  slices: { label: string; value: number; color: string }[];
-}) {
-  useTranslation();
-  const money = useMoney();
-  const { theme } = useTheme();
-  const light = theme === "light";
-  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
-  const options = useMemo<ChartOptions<"pie">>(
-    () => ({
-      responsive: true,
-      maintainAspectRatio: false,
-      // The rows under the pie are its legend.
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: light ? "rgba(255,255,255,.97)" : "rgba(24,24,24,.97)",
-          titleColor: light ? "#111111" : "#ffffff",
-          bodyColor: light ? "#3c3c3c" : "#e5e5e5",
-          borderColor: "rgba(50,205,50,.3)",
-          borderWidth: 1,
-          padding: 12,
-          callbacks: {
-            label: (context) => {
-              const value = Number(context.parsed) || 0;
-              const share = total > 0 ? Math.round((value / total) * 1000) / 10 : 0;
-              return ` ${money(value)} · ${share}%`;
-            },
-          },
-        },
-      },
-    }),
-    [light, money, total],
-  );
-  return (
-    <Pie
-      role="img"
-      aria-label={tr("Suddivisione delle spese per categoria")}
-      options={options}
-      data={{
-        labels: slices.map((slice) => slice.label),
-        datasets: [
-          {
-            data: slices.map((slice) => slice.value),
-            backgroundColor: slices.map((slice) => slice.color),
-            // Gaps instead of a border: the card shows through in both themes.
-            borderWidth: 0,
-            spacing: slices.length > 1 ? 2 : 0,
-            hoverOffset: 6,
-          },
-        ],
-      }}
-    />
-  );
-}
+});

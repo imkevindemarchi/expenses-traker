@@ -1,18 +1,32 @@
-import { type CSSProperties } from "react";
+import { memo, useMemo, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { useMoney } from "../contexts/currency.context";
-import { displayDate } from "../api";
-import { tr } from "../i18n";
+import { today } from "../api";
+import { locale, tr } from "../i18n";
+import { groupByDay, previousDay } from "../utils/entry-days.util";
+import { dateFormatter } from "../utils/formatters.util";
 import EmptyState from "./EmptyState.component";
+import Initial from "./Initial.component";
 import type { Category, Entry, Subcategory } from "../types";
 
+function dayLabel(date: string): string {
+  const current = today();
+  if (date === current) return tr("Oggi");
+  if (date === previousDay(current)) return tr("Ieri");
+  return dateFormatter(locale(), {
+    day: "numeric",
+    month: "long",
+    year: date.slice(0, 4) === current.slice(0, 4) ? undefined : "numeric",
+  }).format(new Date(`${date}T12:00:00Z`));
+}
+
 /**
- * Movements as an iOS inset grouped list (Wallet style): a coloured kind
- * glyph, the subcategory with its category and date, the signed amount.
- * A tap opens the movement sheet, where it can also be deleted.
+ * Movements by day, as in Wallet: full-width rows with the initial of the
+ * subcategory in the colour of its category, and the signed amount. A tap
+ * opens the movement sheet, where it can also be deleted.
  */
-export default function EntryList({
+export default memo(function EntryList({
   entries,
   categories,
   subcategories,
@@ -27,6 +41,7 @@ export default function EntryList({
 }) {
   useTranslation();
   const money = useMoney();
+  const days = useMemo(() => groupByDay(entries), [entries]);
 
   if (!entries.length)
     return (
@@ -41,46 +56,46 @@ export default function EntryList({
     );
 
   return (
-    <div className="ios-analytics__card et-entry-list" role="list" aria-label={tr("I tuoi movimenti")}>
-      {entries.map((entry) => {
-        const category = categories.get(entry.category);
-        const title =
-          (entry.subcategory ? subcategories.get(entry.subcategory)?.name : category?.name) ??
-          tr("Categoria");
-        const income = entry.kind === "income";
-        const Icon = income ? ArrowDownLeft : ArrowUpRight;
-        return (
-          <button
-            key={entry._id}
-            type="button"
-            role="listitem"
-            className="ios-analytics__row et-entry-row"
-            data-kind={entry.kind}
-            style={{ "--row-color": "var(--kind-color)" } as CSSProperties}
-            aria-label={tr("Modifica {{name}}", { name: title })}
-            onClick={() => onOpen(entry)}
-          >
-            <span className="ios-analytics__row-icon" aria-hidden="true">
-              <Icon size={16} strokeWidth={2.2} />
-            </span>
-            <span className="ios-analytics__row-label">
-              {title}
-              <small
-                className="et-entry-category"
-                style={{ "--category-color": category?.color } as CSSProperties}
-              >
-                {entry.subcategory ? `${category?.name ?? tr("Categoria")} · ` : ""}
-                {displayDate(entry.date)}
-              </small>
-            </span>
-            <span className="ios-analytics__row-value et-entry-amount">
-              {income ? "+" : "−"}
-              {money(entry.amountCents)}
-            </span>
-            <ChevronRight size={16} className="ios-analytics__chevron" aria-hidden="true" />
-          </button>
-        );
-      })}
+    <div className="fs-days">
+      <span className="fs-days__edge" aria-hidden="true" />
+      {days.map(({ date, items }) => (
+        <section key={date} className="fs-day">
+          <h3 className="fs-day__title">{dayLabel(date)}</h3>
+          <ul className="fs-rows">
+            {items.map((entry) => {
+              const category = categories.get(entry.category);
+              const categoryName = category?.name ?? tr("Categoria");
+              const title = entry.subcategory
+                ? (subcategories.get(entry.subcategory)?.name ?? tr("Categoria"))
+                : categoryName;
+              const income = entry.kind === "income";
+              return (
+                <li key={entry._id}>
+                  <button
+                    type="button"
+                    className="fs-row"
+                    style={{ "--fs-color": category?.color } as CSSProperties}
+                    aria-label={tr("Modifica {{name}}", { name: title })}
+                    onClick={() => onOpen(entry)}
+                  >
+                    <span className="fs-initial" aria-hidden="true">
+                      <Initial name={title} />
+                    </span>
+                    <span className="fs-row__text">
+                      <span className="fs-row__title">{title}</span>
+                      {entry.subcategory && <small>{categoryName}</small>}
+                    </span>
+                    <span className="fs-row__value" data-kind={entry.kind}>
+                      {income ? "+" : "−"}
+                      {money(entry.amountCents)}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   );
-}
+});

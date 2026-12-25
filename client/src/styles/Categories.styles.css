@@ -1,23 +1,25 @@
 /* ==========================================================================
-   Categories page: the cards of the new movement (EntryWizard, "category")
-   opened up — the colour as a faint wash with a faded disc, the solid gradient
-   icon — each holding its subcategories as grouped rows with their initial.
+   Categories page: the cards of the new movement (EntryWizard, "category") —
+   the colour as a faint wash from the top, a soft disc in the corner, the solid
+   gradient icon — each an accordion, closed by default, holding its
+   subcategories as grouped rows with their initial.
    ========================================================================== */
+.fs-meta.et-categories__note {
+  margin: 0 0 16px;
+}
 .et-categories {
   display: grid;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 .et-category-card {
   --tile-tint: var(--category-color, transparent);
   position: relative;
   isolation: isolate;
-  display: grid;
-  gap: 10px;
   min-width: 0;
   overflow: hidden;
-  padding: 14px 8px 8px;
   border: 0.5px solid color-mix(in srgb, var(--tile-tint) 18%, var(--lg-card-edge));
-  border-radius: 26px;
+  border-radius: 24px;
   background:
     linear-gradient(
       165deg,
@@ -25,30 +27,97 @@
       transparent 62%
     ),
     var(--lg-card);
-  box-shadow: var(--lg-card-shadow);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.55) inset,
+    0 10px 24px -18px color-mix(in srgb, var(--tile-tint) 70%, #000);
+}
+[data-theme="dark"] .et-category-card {
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.06) inset,
+    0 10px 24px -18px rgb(0 0 0 / 0.8);
 }
 .et-category-card::before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: -48px;
   right: -34px;
-  width: 132px;
-  height: 132px;
+  bottom: -44px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
   background: radial-gradient(
-    circle at 35% 65%,
-    color-mix(in srgb, var(--tile-tint) 20%, transparent) 0%,
-    transparent 70%
+    circle at 35% 35%,
+    color-mix(in srgb, var(--tile-tint) 22%, transparent) 0%,
+    color-mix(in srgb, var(--tile-tint) 6%, transparent) 70%
   );
   pointer-events: none;
+  transition: opacity 240ms var(--lg-ease, ease);
+}
+/* Open, the rows would cover it and leave only a cut edge in the corner. */
+.et-category-card[data-open]::before {
+  opacity: 0;
 }
 .et-category-card__head {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
+  position: relative;
+  grid-template-columns: 42px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
-  padding: 0 6px;
+  min-height: 76px;
+  padding: 14px;
+}
+/* The button is a layer over the whole header, under "Edit"; it never scales
+   when pressed, or a tap near its edge would be lost. */
+.et-category-card__toggle.et-category-card__toggle {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms var(--lg-ease, ease);
+}
+.et-category-card__toggle.et-category-card__toggle:active {
+  scale: none !important;
+  transform: none !important;
+  background: var(--lg-fill);
+}
+.et-category-card__toggle.et-category-card__toggle:focus-visible {
+  outline: 2px solid var(--lg-tint);
+  outline-offset: -2px;
+}
+.et-category-card__chevron {
+  color: var(--lg-label-3);
+  pointer-events: none;
+  transition: rotate 320ms var(--lg-ease, ease);
+}
+.et-category-card[data-open] .et-category-card__chevron {
+  rotate: 180deg;
+}
+/* Opens from 0 to the height of its rows; closed, nothing in it is reachable. */
+.et-category-card__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 360ms var(--lg-ease, ease),
+    opacity 240ms var(--lg-ease, ease),
+    visibility 0s linear 360ms;
+}
+.et-category-card[data-open] .et-category-card__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.et-category-card__clip {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 .et-category-card__badge {
   display: grid;
@@ -65,10 +134,8 @@
     0 8px 16px -10px var(--tile-tint),
     inset 0 1px 0 rgb(255 255 255 / 40%);
   color: #fff;
-}
-.et-category-card__badge > svg {
-  width: 20px;
-  height: 20px;
+  font-size: 18px;
+  font-weight: 750;
 }
 .et-category-card__copy {
   display: grid;
@@ -92,6 +159,7 @@
 }
 .et-category-card__edit {
   position: relative;
+  z-index: 2;
   min-height: 34px;
   padding: 6px 14px;
   border: 0;
@@ -125,29 +193,28 @@
   }
 }
 
-/* ---------- Subcategories: the rows of the new movement ---------- */
+/* ---------- Subcategories: the grouped rows of the new movement ---------- */
 .et-category-card__list {
   position: relative;
+  margin: 0 8px 8px;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 17px;
   background: var(--lg-card);
   box-shadow: inset 0 0 0 0.5px var(--lg-separator);
 }
 .et-category-card__list .ios-cell {
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  min-height: 56px;
-  padding: 10px 14px;
-}
-.et-category-card__list .ios-category__open {
-  padding-right: 4px;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  min-height: 52px;
+  padding: 8px 12px;
 }
 .et-category-card__list .ios-category__open .ios-cell__label {
   display: block;
+  font-size: 16px;
   font-weight: 600;
 }
 .et-category-card__list .ios-cell__icon {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 9px;
   background: color-mix(in srgb, var(--cell-color, var(--lg-tint)) 16%, transparent);
   color: color-mix(in srgb, var(--cell-color, var(--lg-tint)) 82%, var(--lg-label));
@@ -157,22 +224,30 @@
   height: 44px;
   margin-right: 4px;
 }
-
-/* Wide screens: a masonry, so cards of any length pack without gaps. */
-@media (min-width: 1024px) {
+.et-category-card__list
+  :is(.ios-category + .ios-category, .ios-cell--action + .ios-category)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 54px;
+  z-index: 1;
+  border-top: 0.5px solid var(--lg-separator);
+}
+/* Wide screens: two columns; an open card never stretches the one beside it. */
+@media (min-width: 768px) {
   .et-categories {
-    display: block;
-    columns: 3 300px;
-    column-gap: 20px;
-  }
-  .et-category-card {
-    width: 100%;
-    margin: 0 0 20px;
-    break-inside: avoid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .et-category-card__edit {
+  .et-category-card::before,
+  .et-category-card__edit,
+  .et-category-card__toggle.et-category-card__toggle,
+  .et-category-card__chevron,
+  .et-category-card__panel {
     transition: none;
   }
 }
