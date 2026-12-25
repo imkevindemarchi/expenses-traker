@@ -118,7 +118,10 @@ export default function EntriesPage({
   ].filter((item) => item.value);
 
   return (
-    <main className="analytics-page ios-analytics w-full pb-8 md:py-10">
+    <main
+      className="analytics-page ios-analytics w-full pb-8 md:py-10"
+      data-filter-kind={kindValue}
+    >
       <div className="analytics-content mx-auto flex w-full flex-col">
         <Header
           title={tr("I tuoi movimenti")}

@@ -192,17 +192,6 @@
   border: 0;
   border-radius: 10px;
 }
-.et-categories {
-  display: grid;
-  gap: var(--ios-group-gap, 28px);
-}
-@media (min-width: 1024px) {
-  .et-categories {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 28px 24px;
-  }
-}
 .et-name-field {
   width: 100%;
   min-width: 0;
@@ -349,136 +338,6 @@
   font-weight: 600;
 }
 
-/* ---------- Kind picker: two Control Center toggles (like the PPV recording device) ---------- */
-.et-kind-picker {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.et-kind-toggle {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 2px;
-  min-height: 116px;
-  padding: 14px;
-  border: 0;
-  border-radius: 24px;
-  background: var(--lg-fill);
-  color: var(--lg-label);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background-color 0.25s var(--lg-ease, ease),
-    color 0.25s var(--lg-ease, ease),
-    scale 0.15s var(--lg-ease, ease);
-  -webkit-tap-highlight-color: transparent;
-}
-.et-kind-picker--compact .et-kind-toggle {
-  min-height: 0;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 20px;
-}
-.et-kind-toggle:active:not(:disabled) {
-  scale: 0.97;
-}
-.et-kind-toggle:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-.et-kind-toggle:focus-visible {
-  outline: 2px solid var(--kind-color);
-  outline-offset: 2px;
-}
-.et-kind-toggle__icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--kind-color) 16%, transparent);
-  color: var(--kind-color);
-  transition:
-    background-color 0.25s var(--lg-ease, ease),
-    color 0.25s var(--lg-ease, ease);
-}
-.et-kind-picker--compact .et-kind-toggle__icon {
-  width: 36px;
-  height: 36px;
-  margin: 0;
-}
-.et-kind-toggle__label {
-  align-self: end;
-  font-size: 16px;
-  line-height: 20px;
-  font-weight: 600;
-}
-.et-kind-toggle__state {
-  color: var(--lg-label-2);
-  font-size: 13px;
-  line-height: 18px;
-}
-.et-kind-picker--compact .et-kind-toggle__state {
-  display: none;
-}
-.et-kind-toggle[aria-pressed="true"] {
-  background: var(--kind-color);
-  color: #fff;
-}
-.et-kind-toggle[aria-pressed="true"] .et-kind-toggle__icon {
-  background: #fff;
-  color: var(--kind-color);
-}
-.et-kind-toggle[aria-pressed="true"] .et-kind-toggle__state {
-  color: rgb(255 255 255 / 80%);
-}
-
-/* The first step of a new movement: two large tinted buttons (the choice
-   tiles of the sheet), the icon in a solid circle of its colour. */
-.et-kind-picker:not(.et-kind-picker--compact) .et-kind-toggle {
-  min-height: 156px;
-  padding: 16px;
-  border-radius: 26px;
-  background: color-mix(in srgb, var(--kind-color) 13%, var(--lg-card));
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 5%),
-    inset 0 0 0 0.5px color-mix(in srgb, var(--kind-color) 24%, transparent);
-  transition:
-    background-color 0.25s var(--lg-ease, ease),
-    color 0.25s var(--lg-ease, ease),
-    scale 0.22s var(--lg-spring, ease);
-}
-.et-kind-picker:not(.et-kind-picker--compact) .et-kind-toggle:active:not(:disabled) {
-  scale: 0.96;
-}
-.et-kind-picker:not(.et-kind-picker--compact) .et-kind-toggle__icon {
-  width: 52px;
-  height: 52px;
-  margin-bottom: 14px;
-  background: var(--kind-color);
-  color: #fff;
-  box-shadow: 0 10px 22px -12px var(--kind-color);
-}
-.et-kind-picker:not(.et-kind-picker--compact) .et-kind-toggle__label {
-  font-size: 20px;
-  line-height: 24px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.et-kind-picker:not(.et-kind-picker--compact) .et-kind-toggle[aria-pressed="true"] {
-  background: var(--kind-color);
-  box-shadow: 0 14px 30px -18px var(--kind-color);
-}
-.et-kind-picker:not(.et-kind-picker--compact) .et-kind-toggle[aria-pressed="true"] .et-kind-toggle__icon {
-  background: #fff;
-  color: var(--kind-color);
-}
-
 /* Expenses by category: the pie on top of the list, the rows are its legend. */
 .et-category-pie {
   position: relative;
@@ -521,103 +380,58 @@
   }
 }
 
-/* ---------- Categories page: one card per category ----------
-   Phones keep the iOS inset groups (title, rows, footer). Wide screens lay the
-   categories out as a masonry of cards: a header with the category's colour
-   badge, name, count and "Edit", then its subcategories, so cards of any
-   length pack together without the gaps of a two-column grid. */
-.et-category-card__badge,
-.et-category-card__count {
-  display: none;
+/* ---------- Movements: the kind filter in effect (phones) ----------
+   The button fills with the colour of the kind instead of the app green, on
+   which the green "income" arrows disappeared; deep enough for white icons. */
+[data-filter-kind="income"] {
+  --filter-fill: color-mix(in srgb, #30d158 66%, #000);
 }
-@media (min-width: 1024px) {
-  .et-categories.et-categories {
-    display: block;
-    columns: 3 300px;
-    column-gap: 20px;
-  }
-  .et-category-card {
-    display: grid;
-    gap: 6px;
-    width: 100%;
-    margin: 0 0 20px;
-    padding: 8px;
-    break-inside: avoid;
-    border-radius: 26px;
-    background:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--category-color, transparent) 12%, transparent) 0,
-        transparent 92px
-      ),
-      var(--lg-card);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
-  }
-  .et-category-card__head.et-category-card__head {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    grid-template-areas:
-      "badge title action"
-      "badge count action";
-    align-items: center;
-    column-gap: 12px;
-    padding: 8px 8px 10px;
-  }
-  .et-category-card__badge {
-    grid-area: badge;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    background: var(--category-color);
-    color: #fff;
-    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--category-color) 70%, transparent);
-  }
-  .et-category-card__badge > svg {
-    width: 22px;
-    height: 22px;
-  }
-  .et-category-card__head .ios-group__title {
-    grid-area: title;
-    overflow: hidden;
-    font-size: 18px;
-    line-height: 23px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .et-category-card__count {
-    grid-area: count;
-    display: block;
-    color: var(--lg-label-2);
-    font-size: 13px;
-    line-height: 18px;
-  }
-  .et-category-card__head .ios-group__action {
-    grid-area: action;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--lg-fill);
-    font-size: 14px;
-  }
-  .et-category-card__head .ios-group__action:hover {
-    background: var(--lg-fill-strong, var(--lg-fill));
-  }
-  html .et-category-card .ios-group__card.ios-category-list {
-    max-width: none;
-    margin: 0 !important;
-    border-radius: 18px;
-    background: var(--lg-fill);
-    box-shadow: none;
-  }
-  .et-category-card__footer {
-    display: none;
-  }
+[data-filter-kind="expense"] {
+  --filter-fill: color-mix(in srgb, #ff453a 86%, #000);
 }
-@media (min-width: 1024px) {
-  /* Skeleton: the badge keeps its size but loses its colour. */
-  .ios-skeleton .et-category-card__badge {
-    background: none;
-    box-shadow: none;
-  }
+html
+  :is([data-filter-kind="income"], [data-filter-kind="expense"])
+  .lg-sort[data-kind="filter"]
+  .lg-chip--round.lg-chip--round[data-active] {
+  background-color: var(--filter-fill) !important;
+  background-image: none !important;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--filter-fill) 28%, transparent),
+    0 8px 20px -8px var(--filter-fill),
+    inset 0 1px 0 rgb(255 255 255 / 35%) !important;
+}
+[data-filter-kind] .lg-sort[data-kind="filter"] [data-active] .lg-chip__icon {
+  color: #fff !important;
+}
+
+/* Wide screens: the chosen segment takes the colour of the kind (its icon was
+   white on the white lens). */
+html .lg-header .lg-filter-rail .lg-chip[data-selected="true"] .lg-chip__icon.lg-chip__icon {
+  color: var(--lg-tint) !important;
+}
+html
+  :is([data-filter-kind="income"], [data-filter-kind="expense"])
+  .lg-header
+  .lg-filter-rail
+  .lg-chip.lg-chip[data-selected="true"] {
+  background: color-mix(in srgb, var(--lg-tint) 20%, var(--lg-card)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lg-tint) 55%, transparent) !important;
+}
+
+/* ---------- Same type and rhythm as the user and PPV pages of Alice & Kevin ----------
+   Section titles 22/28 aligned with the edge of the cards, tinted eyebrow on
+   the balance, 54px rows. */
+html :is(.ios-analytics__section-title, .ios-group__head) {
+  padding: 0 4px;
+}
+html :is(.ios-analytics__section-title, .ios-group__title) {
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.022em;
+}
+html .ios-analytics__eyebrow {
+  color: var(--lg-tint);
+}
+html :is(.ios-analytics__row, .ios-cell, .ios-cell-block) {
+  min-height: 54px;
 }

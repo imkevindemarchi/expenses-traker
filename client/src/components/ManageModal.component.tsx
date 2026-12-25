@@ -1,23 +1,15 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Layers3,
-  Palette,
-  Plus,
-  Save,
-  Shapes,
-  Type,
-  X,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Palette, Plus, Save, Shapes, Type, X } from "lucide-react";
 import { tr } from "../i18n";
 import type { Category } from "../types";
 import Modal from "./Modal.component";
 import Button from "./Button.component";
 import ChoiceList from "./ChoiceList.component";
 import DangerZone from "./DangerZone.component";
+import Initial from "./Initial.component";
+import { categoryChoices } from "../utils/category-choices.util";
 import "../styles/v2/Compose.styles.css";
 import "../styles/v2/Expenses.styles.css";
 import "../styles/EntryWizard.styles.css";
@@ -138,20 +130,15 @@ export default function ManageModal({
       }
     >
       {form && (
-        <form id="manage-form" onSubmit={onSubmit} className="ios-compose" noValidate>
+        <form id="manage-form" onSubmit={onSubmit} className="ios-compose et-wizard" noValidate>
           {pickingParent && newSubcategory ? (
-            <div className="et-wizard et-parent-tiles">
+            <div className="et-parent-tiles">
               <ChoiceList
                 title={tr("Scegli la categoria")}
                 layout="tiles"
                 advance
                 searchable={categories.length > 6}
-                choices={categories.map((item) => ({
-                  key: item._id,
-                  label: item.name,
-                  color: item.color,
-                  icon: <Shapes size={17} />,
-                }))}
+                choices={categoryChoices(categories)}
                 value={form.category}
                 searchPlaceholder={tr("Cerca categoria…")}
                 emptyText={tr("Crea la tua prima categoria per iniziare.")}
@@ -171,12 +158,8 @@ export default function ManageModal({
           ) : choosingParent ? (
             <ChoiceList
               title={tr("Categoria principale obbligatoria")}
-              choices={categories.map((item) => ({
-                key: item._id,
-                label: item.name,
-                color: item.color,
-                icon: <Shapes size={17} />,
-              }))}
+              layout="tiles"
+              choices={categoryChoices(categories)}
               value={form.category}
               searchPlaceholder={tr("Cerca categoria…")}
               disabled={busy}
@@ -200,7 +183,11 @@ export default function ManageModal({
                     htmlFor="manage-name"
                   >
                     <span className="ios-compose__icon" aria-hidden="true">
-                      {form.mode === "category" ? <Type size={17} /> : <Layers3 size={17} />}
+                      {form.mode === "category" ? (
+                        <Type size={17} />
+                      ) : (
+                        <Initial name={form.name.trim() || tr("Nome")} />
+                      )}
                     </span>
                     <input
                       id="manage-name"

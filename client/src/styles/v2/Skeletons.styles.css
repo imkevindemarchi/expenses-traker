@@ -6,6 +6,8 @@
   animation: loading-breathe 1.8s ease-in-out infinite;
 }
 .ios-skeleton .loading-shape {
+  /* Neutral on every row, also where the real text is tinted or red. */
+  color: var(--lg-label);
   background: var(--lg-fill-2, color-mix(in srgb, currentColor 9%, transparent));
 }
 .ios-skeleton__push {
@@ -59,4 +61,32 @@
   .ios-skeleton .ios-group.ios-skeleton__stack-only {
     display: none;
   }
+}
+
+/* The deletion card's button: full width on phones, at its side above. */
+.ios-skeleton__danger-button {
+  flex-shrink: 0;
+  height: 54px;
+}
+.ios-skeleton__danger-button .loading-shape {
+  border-radius: var(--lg-radius-sm);
+}
+@media (min-width: 640px) {
+  .ios-skeleton__danger-button {
+    width: 112px;
+  }
+}
+@media (min-width: 768px) {
+  .ios-skeleton__danger-button {
+    height: 44px;
+  }
+}
+/* The pager keeps its glass capsule, without the progress line. */
+.ios-skeleton__pager > span:not(.loading-shape) {
+  display: grid;
+  justify-items: center;
+  padding: 0 12px;
+}
+.ios-skeleton__pager::after {
+  content: none;
 }

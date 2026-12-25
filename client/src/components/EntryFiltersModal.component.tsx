@@ -1,12 +1,15 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, Layers3, Shapes } from "lucide-react";
+import { ChevronLeft, ChevronRight, Shapes } from "lucide-react";
 import { tr } from "../i18n";
 import type { Category, Subcategory } from "../types";
 import Modal from "./Modal.component";
 import Button from "./Button.component";
 import ChoiceList from "./ChoiceList.component";
+import Initial from "./Initial.component";
+import { categoryChoices, subcategoryChoices } from "../utils/category-choices.util";
 import "../styles/v2/Compose.styles.css";
+import "../styles/EntryWizard.styles.css";
 
 type Filters = { category: string; subcategory: string; kind: string };
 
@@ -85,19 +88,12 @@ export default function EntryFiltersModal({
         )
       }
     >
-      <div className="ios-compose">
+      <div className="ios-compose et-wizard">
         {view === "category" ? (
           <ChoiceList
             title={tr("Categoria")}
-            choices={[
-              all,
-              ...categories.map((item) => ({
-                key: item._id,
-                label: item.name,
-                color: item.color,
-                icon: <Shapes size={17} />,
-              })),
-            ]}
+            layout="tiles"
+            choices={[all, ...categoryChoices(categories, subcategories)]}
             value={draft.category}
             searchPlaceholder={tr("Cerca categoria…")}
             searchPosition="top"
@@ -115,14 +111,7 @@ export default function EntryFiltersModal({
             title={tr("Sottocategoria")}
             choices={[
               { ...all, label: tr("Tutte le sottocategorie"), color: category?.color },
-              ...subcategories
-                .filter((item) => item.category === draft.category)
-                .map((item) => ({
-                  key: item._id,
-                  label: item.name,
-                  color: category?.color,
-                  icon: <Layers3 size={17} />,
-                })),
+              ...subcategoryChoices(subcategories, category),
             ]}
             value={draft.subcategory}
             searchPlaceholder={tr("Cerca sottocategoria…")}
@@ -136,12 +125,18 @@ export default function EntryFiltersModal({
           <div className="ios-compose__group">
             <p className="ios-compose__header">{tr("Categorie e sottocategorie")}</p>
             <div className="ios-compose__list">
-              {row("category", tr("Categoria"), category?.name ?? tr("Tutte"), <Shapes size={17} />, loading)}
+              {row(
+                "category",
+                tr("Categoria"),
+                category?.name ?? tr("Tutte"),
+                <Shapes size={17} />,
+                loading,
+              )}
               {row(
                 "subcategory",
                 tr("Sottocategoria"),
                 subcategory?.name ?? tr("Tutte le sottocategorie"),
-                <Layers3 size={17} />,
+                <Initial name={subcategory?.name ?? tr("Sottocategoria")} />,
                 loading || !draft.category,
               )}
             </div>

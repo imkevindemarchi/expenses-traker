@@ -307,11 +307,11 @@ html:has(.et-live) {
 }
 
 /* Last step: the amount is the big figure of the screen. */
-.et-live .et-amount {
+:is(.et-live, .et-sheet) .et-amount {
   padding: 26px 18px 18px;
   border-radius: var(--lg-radius-lg);
 }
-.et-live .et-amount input {
+:is(.et-live, .et-sheet) .et-amount input {
   font-size: clamp(48px, 15vw, 72px);
 }
 
@@ -664,7 +664,7 @@ html:has(.et-live) {
   font-size: 17px;
   line-height: 22px;
 }
-.et-live .et-kind-rows {
+:is(.et-live, .et-sheet) .et-kind-rows {
   align-self: end;
   gap: 0;
   margin-bottom: 18px;
@@ -675,7 +675,7 @@ html:has(.et-live) {
   backdrop-filter: blur(24px) saturate(180%);
   box-shadow: var(--lb-glass-shadow, var(--lg-glass-shadow));
 }
-.et-live .et-kind-row {
+:is(.et-live, .et-sheet) .et-kind-row {
   position: relative;
   min-height: 84px;
   border: 0;
@@ -683,7 +683,7 @@ html:has(.et-live) {
   background: transparent;
   box-shadow: none;
 }
-.et-live .et-kind-row + .et-kind-row::before {
+:is(.et-live, .et-sheet) .et-kind-row + .et-kind-row::before {
   content: "";
   position: absolute;
   top: 0;
@@ -691,17 +691,17 @@ html:has(.et-live) {
   left: 86px;
   border-top: 0.5px solid var(--lg-separator);
 }
-.et-live .et-kind-row[aria-pressed="true"] {
+:is(.et-live, .et-sheet) .et-kind-row[aria-pressed="true"] {
   background: color-mix(in srgb, var(--kind-color) 8%, transparent);
   box-shadow: none;
 }
-.et-live .et-kind-row__copy strong {
+:is(.et-live, .et-sheet) .et-kind-row__copy strong {
   font-size: 20px;
 }
-.et-live .et-kind-row__copy span {
+:is(.et-live, .et-sheet) .et-kind-row__copy span {
   font-size: 15px;
 }
-.et-live .et-kind-row__go {
+:is(.et-live, .et-sheet) .et-kind-row__go {
   background: none;
 }
 
@@ -737,11 +737,11 @@ html:has(.et-live) {
 }
 
 /* Amount: the big figure, straight on the background. */
-.et-live .et-amount {
+:is(.et-live, .et-sheet) .et-amount {
   padding: 14px 8px 4px;
   background: transparent;
 }
-.et-live .et-amount input {
+:is(.et-live, .et-sheet) .et-amount input {
   font-size: clamp(56px, 19vw, 80px);
   letter-spacing: -0.03em;
 }
@@ -784,12 +784,12 @@ html:has(.et-live) {
 }
 /* The currency sits beside the figure, as on an iOS payment screen. */
 @supports (field-sizing: content) {
-  .et-live .et-amount {
+  :is(.et-live, .et-sheet) .et-amount {
     justify-content: center;
     align-items: baseline;
     gap: 8px;
   }
-  .et-live .et-amount input {
+  :is(.et-live, .et-sheet) .et-amount input {
     flex: 0 1 auto;
     width: auto;
     min-width: 3ch;
@@ -818,7 +818,7 @@ html:has(.et-live) {
 .et-live__body[data-step="0"] {
   grid-template-rows: auto minmax(0, 1fr);
 }
-.et-live .et-kind-rows {
+:is(.et-live, .et-sheet) .et-kind-rows {
   align-self: center;
   margin-bottom: 6vh;
 }
@@ -942,7 +942,7 @@ html:has(.et-live) {
    side, filled with their colour like an Apple Wallet card: a glass disc
    with the arrow at the top, the name large at the bottom, a soft sheen.
    ========================================================================== */
-.et-live .et-kind-rows {
+:is(.et-live, .et-sheet) .et-kind-rows {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -953,7 +953,7 @@ html:has(.et-live) {
   backdrop-filter: none;
   box-shadow: none;
 }
-.et-live .et-kind-row {
+:is(.et-live, .et-sheet) .et-kind-row {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -986,11 +986,11 @@ html:has(.et-live) {
     transform 0.3s var(--lg-spring, ease),
     box-shadow 0.3s var(--lg-ease, ease);
 }
-.et-live .et-kind-row + .et-kind-row::before {
+:is(.et-live, .et-sheet) .et-kind-row + .et-kind-row::before {
   content: none;
 }
 /* A soft light in the bottom corner. */
-.et-live .et-kind-row::after {
+:is(.et-live, .et-sheet) .et-kind-row::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -1002,10 +1002,10 @@ html:has(.et-live) {
   background: radial-gradient(circle, rgb(255 255 255 / 0.18) 0%, transparent 68%);
   pointer-events: none;
 }
-.et-live .et-kind-row:active:not(:disabled) {
+:is(.et-live, .et-sheet) .et-kind-row:active:not(:disabled) {
   transform: scale(0.96);
 }
-.et-live .et-kind-row[aria-pressed="true"] {
+:is(.et-live, .et-sheet) .et-kind-row[aria-pressed="true"] {
   background:
     radial-gradient(120% 70% at 0% 0%, rgb(255 255 255 / 0.32) 0%, transparent 55%),
     linear-gradient(
@@ -1018,7 +1018,7 @@ html:has(.et-live) {
     inset 0 0 0 2.5px rgb(255 255 255 / 0.85),
     0 18px 34px -18px var(--kind-color);
 }
-.et-live .et-kind-row__icon {
+:is(.et-live, .et-sheet) .et-kind-row__icon {
   display: grid;
   place-items: center;
   width: 54px;
@@ -1032,24 +1032,24 @@ html:has(.et-live) {
     inset 0 1px 0 rgb(255 255 255 / 0.5),
     0 6px 14px -8px rgb(0 0 0 / 0.35);
 }
-.et-live .et-kind-row__copy {
+:is(.et-live, .et-sheet) .et-kind-row__copy {
   display: grid;
   gap: 4px;
   margin-top: auto;
 }
-.et-live .et-kind-row__copy strong {
+:is(.et-live, .et-sheet) .et-kind-row__copy strong {
   color: #fff;
   font-size: 26px;
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
-.et-live .et-kind-row__copy span {
+:is(.et-live, .et-sheet) .et-kind-row__copy span {
   color: rgb(255 255 255 / 0.86);
   font-size: 14px;
   line-height: 18px;
 }
-.et-live .et-kind-row__go {
+:is(.et-live, .et-sheet) .et-kind-row__go {
   position: absolute;
   top: 16px;
   right: 16px;
@@ -1061,20 +1061,20 @@ html:has(.et-live) {
   background: rgb(255 255 255 / 0.2);
   color: #fff;
 }
-.et-live .et-kind-row[aria-pressed="true"] .et-kind-row__go {
+:is(.et-live, .et-sheet) .et-kind-row[aria-pressed="true"] .et-kind-row__go {
   background: #fff;
   color: var(--kind-color);
 }
 @media (prefers-reduced-motion: reduce) {
-  .et-live .et-kind-row {
+  :is(.et-live, .et-sheet) .et-kind-row {
     transition: none;
   }
 }
 /* Room for the card shadows inside the scroller, so they are not cut. */
-.et-live .et-kind-rows {
+:is(.et-live, .et-sheet) .et-kind-rows {
   padding: 0 6px 16px;
 }
-.et-live .et-kind-row {
+:is(.et-live, .et-sheet) .et-kind-row {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.45),
     inset 0 0 0 0.5px rgb(255 255 255 / 0.25),
@@ -1098,8 +1098,8 @@ html:has(.et-live) {
    with the colour only on the icon disc and a faint wash; the chosen card
    gets a ring in its colour.
    ========================================================================== */
-.et-live .et-kind-row,
-.et-live .et-kind-row[aria-pressed="true"] {
+:is(.et-live, .et-sheet) .et-kind-row,
+:is(.et-live, .et-sheet) .et-kind-row[aria-pressed="true"] {
   border: 0.5px solid var(--lg-card-edge);
   background:
     linear-gradient(
@@ -1111,38 +1111,38 @@ html:has(.et-live) {
   color: var(--lg-label);
   box-shadow: var(--lg-card-shadow);
 }
-.et-live .et-kind-row[aria-pressed="true"] {
+:is(.et-live, .et-sheet) .et-kind-row[aria-pressed="true"] {
   box-shadow:
     inset 0 0 0 2px var(--kind-color),
     var(--lg-card-shadow);
 }
-.et-live .et-kind-row::after {
+:is(.et-live, .et-sheet) .et-kind-row::after {
   background: radial-gradient(
     circle,
     color-mix(in srgb, var(--kind-color) 10%, transparent) 0%,
     transparent 68%
   );
 }
-.et-live .et-kind-row__icon {
+:is(.et-live, .et-sheet) .et-kind-row__icon {
   background: color-mix(in srgb, var(--kind-color) 14%, transparent);
   color: var(--kind-color);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
-.et-live .et-kind-row__copy strong {
+:is(.et-live, .et-sheet) .et-kind-row__copy strong {
   color: var(--lg-label);
   font-size: 24px;
   font-weight: 700;
 }
-.et-live .et-kind-row__copy span {
+:is(.et-live, .et-sheet) .et-kind-row__copy span {
   color: var(--lg-label-2);
 }
-.et-live .et-kind-row__go {
+:is(.et-live, .et-sheet) .et-kind-row__go {
   background: var(--lg-fill);
   color: var(--lg-label-3);
 }
-.et-live .et-kind-row[aria-pressed="true"] .et-kind-row__go {
+:is(.et-live, .et-sheet) .et-kind-row[aria-pressed="true"] .et-kind-row__go {
   background: var(--kind-color);
   color: #fff;
 }
@@ -1154,8 +1154,8 @@ html:has(.et-live) {
 
 /* First step, a touch more colour: a stronger wash, a tinted edge and a
    solid icon disc, still on a light card. */
-.et-live .et-kind-row,
-.et-live .et-kind-row[aria-pressed="true"] {
+:is(.et-live, .et-sheet) .et-kind-row,
+:is(.et-live, .et-sheet) .et-kind-row[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--kind-color) 28%, transparent);
   background:
     linear-gradient(
@@ -1168,19 +1168,19 @@ html:has(.et-live) {
     inset 0 1px 0 rgb(255 255 255 / 0.5),
     0 14px 26px -20px var(--kind-color);
 }
-.et-live .et-kind-row[aria-pressed="true"] {
+:is(.et-live, .et-sheet) .et-kind-row[aria-pressed="true"] {
   box-shadow:
     inset 0 0 0 2px var(--kind-color),
     0 14px 26px -18px var(--kind-color);
 }
-.et-live .et-kind-row::after {
+:is(.et-live, .et-sheet) .et-kind-row::after {
   background: radial-gradient(
     circle,
     color-mix(in srgb, var(--kind-color) 22%, transparent) 0%,
     transparent 68%
   );
 }
-.et-live .et-kind-row__icon {
+:is(.et-live, .et-sheet) .et-kind-row__icon {
   background: linear-gradient(
     150deg,
     color-mix(in srgb, var(--kind-color) 72%, #fff) 0%,
@@ -1191,16 +1191,16 @@ html:has(.et-live) {
     inset 0 1px 0 rgb(255 255 255 / 0.4),
     0 8px 16px -10px var(--kind-color);
 }
-.et-live .et-kind-row__go {
+:is(.et-live, .et-sheet) .et-kind-row__go {
   background: color-mix(in srgb, var(--kind-color) 16%, transparent);
   color: var(--kind-color);
 }
 /* No outer shadow on the kind cards: only the inner light edge (and the
    ring of the chosen one). */
-.et-live .et-kind-row {
+:is(.et-live, .et-sheet) .et-kind-row {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
 }
-.et-live .et-kind-row[aria-pressed="true"] {
+:is(.et-live, .et-sheet) .et-kind-row[aria-pressed="true"] {
   box-shadow: inset 0 0 0 2px var(--kind-color);
 }
 
@@ -1298,24 +1298,68 @@ html:has(.et-live) {
 
 /* Amount: the currency beside the figure, same size, weight and colour (the
    kind colour once typed, the placeholder grey before). */
-.et-live .et-amount {
+:is(.et-live, .et-sheet) .et-amount {
   justify-content: center;
   align-items: baseline;
   gap: 0.12em;
 }
-.et-live .et-amount input {
+:is(.et-live, .et-sheet) .et-amount input {
   flex: 0 1 auto;
   min-width: 1ch;
   max-width: 85%;
   text-align: right;
 }
-.et-live .et-amount__currency {
+:is(.et-live, .et-sheet) .et-amount__currency {
   color: var(--kind-color);
   font-size: clamp(56px, 19vw, 80px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
 }
-.et-live .et-amount:has(input:placeholder-shown) .et-amount__currency {
+:is(.et-live, .et-sheet) .et-amount:has(input:placeholder-shown) .et-amount__currency {
   color: var(--lg-label-3);
+}
+
+/* ==========================================================================
+   Sheets (edit on every screen, new movement on larger ones): the same kind
+   cards and big amount as the full screen, sized for a form that goes on.
+   ========================================================================== */
+.et-sheet .et-kind-rows {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+}
+.et-sheet .et-kind-row {
+  aspect-ratio: auto;
+  min-height: 168px;
+  border-radius: 26px;
+}
+/* Long amounts shrink to stay whole, with the currency always in view. */
+:is(.et-live, .et-sheet) .et-amount {
+  --amount-size: min(
+    clamp(56px, 19vw, 80px),
+    calc(100cqi / ((var(--amount-length, 4) + 1.4) * 0.62))
+  );
+  container-type: inline-size;
+}
+:is(.et-live, .et-sheet) .et-amount input,
+:is(.et-live, .et-sheet) .et-amount__currency {
+  font-size: var(--amount-size);
+}
+
+/* Subcategories: the initial of the name in the tinted square of the rows. */
+.et-initial {
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 700;
+}
+.et-trail__glyph.et-initial {
+  font-size: 13px;
+}
+.et-wizard .ios-compose__icon {
+  background: color-mix(in srgb, var(--row-color, var(--lg-tint)) 16%, transparent);
+  color: color-mix(in srgb, var(--row-color, var(--lg-tint)) 82%, var(--lg-label));
+}
+.et-wizard .ios-compose__check {
+  color: var(--row-color, var(--lg-tint));
 }

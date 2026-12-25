@@ -1,0 +1,178 @@
+/* ==========================================================================
+   Categories page: the cards of the new movement (EntryWizard, "category")
+   opened up — the colour as a faint wash with a faded disc, the solid gradient
+   icon — each holding its subcategories as grouped rows with their initial.
+   ========================================================================== */
+.et-categories {
+  display: grid;
+  gap: 16px;
+}
+.et-category-card {
+  --tile-tint: var(--category-color, transparent);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 14px 8px 8px;
+  border: 0.5px solid color-mix(in srgb, var(--tile-tint) 18%, var(--lg-card-edge));
+  border-radius: 26px;
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--tile-tint) 13%, transparent) 0%,
+      transparent 62%
+    ),
+    var(--lg-card);
+  box-shadow: var(--lg-card-shadow);
+}
+.et-category-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -48px;
+  right: -34px;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 65%,
+    color-mix(in srgb, var(--tile-tint) 20%, transparent) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.et-category-card__head {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 0 6px;
+}
+.et-category-card__badge {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--tile-tint) 70%, #fff) 0%,
+    var(--tile-tint) 85%
+  );
+  box-shadow:
+    0 8px 16px -10px var(--tile-tint),
+    inset 0 1px 0 rgb(255 255 255 / 40%);
+  color: #fff;
+}
+.et-category-card__badge > svg {
+  width: 20px;
+  height: 20px;
+}
+.et-category-card__copy {
+  display: grid;
+  min-width: 0;
+}
+.et-category-card__copy h2 {
+  overflow: hidden;
+  margin: 0;
+  color: var(--lg-label);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.et-category-card__copy > span:not(.ios-skeleton__text) {
+  color: var(--lg-label-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+.et-category-card__edit {
+  position: relative;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--lg-radius-pill);
+  background: var(--lg-fill);
+  color: var(--lg-tint);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 220ms var(--lg-spring, ease);
+}
+/* A 44px touch target around the smaller pill. */
+.et-category-card__edit::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
+.et-category-card__edit:active {
+  scale: 0.95;
+}
+.et-category-card__edit:focus-visible {
+  outline: 2px solid var(--lg-tint);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  button.et-category-card__edit:hover {
+    background: var(--lg-fill-strong);
+  }
+}
+
+/* ---------- Subcategories: the rows of the new movement ---------- */
+.et-category-card__list {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--lg-card);
+  box-shadow: inset 0 0 0 0.5px var(--lg-separator);
+}
+.et-category-card__list .ios-cell {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  min-height: 56px;
+  padding: 10px 14px;
+}
+.et-category-card__list .ios-category__open {
+  padding-right: 4px;
+}
+.et-category-card__list .ios-category__open .ios-cell__label {
+  display: block;
+  font-weight: 600;
+}
+.et-category-card__list .ios-cell__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--cell-color, var(--lg-tint)) 16%, transparent);
+  color: color-mix(in srgb, var(--cell-color, var(--lg-tint)) 82%, var(--lg-label));
+}
+.et-category-card__list .ios-category__delete {
+  width: 44px;
+  height: 44px;
+  margin-right: 4px;
+}
+
+/* Wide screens: a masonry, so cards of any length pack without gaps. */
+@media (min-width: 1024px) {
+  .et-categories {
+    display: block;
+    columns: 3 300px;
+    column-gap: 20px;
+  }
+  .et-category-card {
+    width: 100%;
+    margin: 0 0 20px;
+    break-inside: avoid;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .et-category-card__edit {
+    transition: none;
+  }
+}

@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { tr } from "./i18n";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { PALETTE_ACTION_EVENT, type TPaletteAction } from "./utils/command-palette.util";
-import { Layers3 } from "lucide-react";
+import Initial from "./components/Initial.component";
 import { api, ApiError, today } from "./api";
 import type { User, Category, Subcategory, Entry, Summary } from "./types";
 import Layout from "./components/Layout.component";
@@ -691,7 +691,7 @@ export default function App() {
                 ? {
                     media: (
                       <span style={{ color: deleteAction.color }}>
-                        <Layers3 size={20} strokeWidth={2} />
+                        <Initial name={deleteAction.label} />
                       </span>
                     ),
                     title: deleteAction.label,

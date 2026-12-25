@@ -21,7 +21,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Layers3,
   Save,
   Shapes,
   X,
@@ -37,6 +36,8 @@ import Button from "./Button.component";
 import IconButton from "./IconButton.component";
 import ChoiceList from "./ChoiceList.component";
 import DangerZone from "./DangerZone.component";
+import Initial from "./Initial.component";
+import { categoryChoices, subcategoryChoices } from "../utils/category-choices.util";
 import "../styles/v2/Compose.styles.css";
 import "../styles/v2/Expenses.styles.css";
 import "../styles/EntryWizard.styles.css";
@@ -89,7 +90,15 @@ export default function EntryModal({
 }) {
   useTranslation();
   const currency = useContext(CurrencyContext);
-  const [form, setForm] = useState({ ...initial, currency: initial.currency ?? currency });
+  // The saved amount reads like a typed one: with the decimal separator in use.
+  const [form, setForm] = useState({
+    ...initial,
+    amount: initial.amount.replace(
+      ".",
+      numberFormatter(locale(), { minimumFractionDigits: 1 }).format(0).replace(/\d/g, ""),
+    ),
+    currency: initial.currency ?? currency,
+  });
   const [quote, setQuote] = useState<{
     key: string;
     amountCents: number;
@@ -189,28 +198,8 @@ export default function EntryModal({
 
   const selectedCategory = categories.find((item) => item._id === form.category);
   const selectedSubcategory = subcategories.find((item) => item._id === form.subcategory);
-  // Tiles show the first subcategories, so a category is recognised at a glance.
-  const subcategoryPreview = (categoryId: string) => {
-    const names = subcategories
-      .filter((item) => item.category === categoryId)
-      .map((item) => item.name);
-    return names.length > 2 ? `${names.slice(0, 2).join(", ")}…` : names.join(", ") || undefined;
-  };
-  const categoryChoices = categories.map((item) => ({
-    key: item._id,
-    label: item.name,
-    description: subcategoryPreview(item._id),
-    color: item.color,
-    icon: <Shapes size={17} />,
-  }));
-  const subcategoryChoices = subcategories
-    .filter((item) => item.category === form.category)
-    .map((item) => ({
-      key: item._id,
-      label: item.name,
-      color: selectedCategory?.color,
-      icon: <Layers3 size={17} />,
-    }));
+  const categoryTiles = categoryChoices(categories, subcategories);
+  const subcategoryRows = subcategoryChoices(subcategories, selectedCategory);
   const currencyChoices = CURRENCIES.map((code) => ({
     key: code,
     label: tr(`currency.${code}`),
@@ -264,8 +253,16 @@ export default function EntryModal({
     Boolean(form.subcategory) &&
     categories.length > 0;
 
+  // In digits ("ch"): a separator takes about half the width of a digit.
+  const amountLength = Array.from(form.amount || "0,00").reduce(
+    (total, char) => total + (/\d/.test(char) ? 1 : 0.5),
+    0,
+  );
   const amountField = (
-    <label className="et-amount" style={kindStyle}>
+    <label
+      className="et-amount"
+      style={{ ...kindStyle, "--amount-length": amountLength } as CSSProperties}
+    >
       <span className="sr-only">{tr("Importo {{currency}}", { currency: form.currency })}</span>
       <input
         id={editing ? "entry-edit-amount" : "entry-amount"}
@@ -274,13 +271,9 @@ export default function EntryModal({
         ref={amountRef}
         placeholder={numberFormatter(locale(), { minimumFractionDigits: 2 }).format(0)}
         value={form.amount}
-        // Full screen: the field is as wide as the figure, so the currency sits
-        // right beside it (Safari has no field-sizing yet).
-        style={
-          fullScreen && !editing
-            ? { width: `${Math.max((form.amount || "0,00").length, 1) + 0.2}ch` }
-            : undefined
-        }
+        // The field is as wide as the figure, so the currency sits right beside
+        // it (Safari has no field-sizing yet).
+        style={{ width: `${amountLength + 0.2}ch` }}
         disabled={busy}
         aria-invalid={Boolean(error) || undefined}
         onChange={(event) => {
@@ -387,7 +380,8 @@ export default function EntryModal({
     view === "category" ? (
       <ChoiceList
         title={tr("Categoria")}
-        choices={categoryChoices}
+        layout="tiles"
+        choices={categoryTiles}
         value={form.category}
         searchPlaceholder={tr("Cerca categoria…")}
         emptyText={tr("Crea prima una categoria dalla pagina Management.")}
@@ -399,7 +393,7 @@ export default function EntryModal({
     ) : view === "subcategory" ? (
       <ChoiceList
         title={tr("Sottocategoria")}
-        choices={subcategoryChoices}
+        choices={subcategoryRows}
         value={form.subcategory}
         searchPlaceholder={tr("Cerca sottocategoria…")}
         onChoose={(key) => {
@@ -447,39 +441,51 @@ export default function EntryModal({
     </>
   );
 
-  /** Expense or income: two Control Center toggles (Alice & Kevin recording device). */
-  const kindPicker = (
-    selected: EntryForm["kind"] | null,
+  /** Expense or income: two cards side by side (new movement and edit). */
+  const kindCards = (
+    picked: EntryForm["kind"] | null,
     onPick: (kind: EntryForm["kind"]) => void,
   ) => (
-    <div className="et-kind-picker" role="group" aria-label={tr("Tipo")}>
-      {(["expense", "income"] as const).map((kind) => (
-        <button
-          type="button"
-          key={kind}
-          className="et-kind-toggle"
-          data-kind={kind}
-          aria-pressed={selected === kind}
-          disabled={busy}
-          onClick={() => onPick(kind)}
-        >
-          <span className="et-kind-toggle__icon" aria-hidden="true">
-            {kind === "expense" ? (
-              <ArrowUpRight size={22} strokeWidth={2} />
-            ) : (
-              <ArrowDownLeft size={22} strokeWidth={2} />
-            )}
-          </span>
-          <span className="et-kind-toggle__label">
-            {tr(kind === "expense" ? "Spesa" : "Entrata")}
-          </span>
-          <span className="et-kind-toggle__state">
-            {tr(
-              kind === "expense" ? "Acquisti, bollette e uscite" : "Stipendio, rimborsi e incassi",
-            )}
-          </span>
-        </button>
-      ))}
+    <div className="et-kind-rows" role="group" aria-label={tr("Tipo")}>
+      {(["expense", "income"] as const).map((kind) => {
+        const selected = picked === kind;
+        return (
+          <button
+            type="button"
+            key={kind}
+            className="et-kind-row"
+            style={{ "--kind-color": KIND_COLOR[kind] } as CSSProperties}
+            aria-pressed={selected}
+            disabled={busy}
+            onClick={() => onPick(kind)}
+          >
+            <span className="et-kind-row__icon" aria-hidden="true">
+              {kind === "expense" ? (
+                <ArrowUpRight size={28} strokeWidth={2.4} />
+              ) : (
+                <ArrowDownLeft size={28} strokeWidth={2.4} />
+              )}
+            </span>
+            <span className="et-kind-row__copy">
+              <strong>{tr(kind === "expense" ? "Spesa" : "Entrata")}</strong>
+              <span>
+                {tr(
+                  kind === "expense"
+                    ? "Acquisti, bollette e uscite"
+                    : "Stipendio, rimborsi e incassi",
+                )}
+              </span>
+            </span>
+            <span className="et-kind-row__go" aria-hidden="true">
+              {selected ? (
+                <Check size={16} strokeWidth={3} />
+              ) : (
+                <ChevronRight size={17} strokeWidth={2.6} />
+              )}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 
@@ -523,12 +529,18 @@ export default function EntryModal({
           </div>
         }
       >
-        <form id="entry-edit" onSubmit={submit} noValidate aria-busy={busy} className="ios-compose">
+        <form
+          id="entry-edit"
+          onSubmit={submit}
+          noValidate
+          aria-busy={busy}
+          className="ios-compose et-wizard et-sheet"
+        >
           {view !== "form" ? (
             choiceView
           ) : (
             <>
-              {kindPicker(form.kind, (kind) => update({ kind }))}
+              {kindCards(form.kind, (kind) => update({ kind }))}
               {amountField}
               <div className="ios-compose__group">
                 <p className="ios-compose__header">{tr("Categoria")}</p>
@@ -544,7 +556,7 @@ export default function EntryModal({
                     "subcategory",
                     tr("Sottocategoria"),
                     selectedSubcategory?.name,
-                    <Layers3 size={17} />,
+                    <Initial name={selectedSubcategory?.name ?? tr("Sottocategoria")} />,
                     selectedCategory?.color,
                     !form.category,
                   )}
@@ -631,7 +643,7 @@ export default function EntryModal({
           disabled={busy}
           onClick={() => move(2)}
         >
-          <Layers3 size={13} strokeWidth={2.4} className="et-trail__glyph" aria-hidden="true" />
+          <Initial name={selectedSubcategory.name} className="et-trail__glyph" />
           {selectedSubcategory.name}
         </button>
       )}
@@ -666,59 +678,10 @@ export default function EntryModal({
     </div>
   );
 
-  /** Expense or income: two large rows, like the first choice of an iOS setup. */
-  const kindRows = (
-    <div className="et-kind-rows" role="group" aria-label={tr("Tipo")}>
-      {(["expense", "income"] as const).map((kind) => {
-        const selected = chosenKind && form.kind === kind;
-        return (
-          <button
-            type="button"
-            key={kind}
-            className="et-kind-row"
-            style={{ "--kind-color": KIND_COLOR[kind] } as CSSProperties}
-            aria-pressed={selected}
-            disabled={busy}
-            onClick={() => {
-              update({ kind });
-              setChosenKind(true);
-              move(1);
-            }}
-          >
-            <span className="et-kind-row__icon" aria-hidden="true">
-              {kind === "expense" ? (
-                <ArrowUpRight size={28} strokeWidth={2.4} />
-              ) : (
-                <ArrowDownLeft size={28} strokeWidth={2.4} />
-              )}
-            </span>
-            <span className="et-kind-row__copy">
-              <strong>{tr(kind === "expense" ? "Spesa" : "Entrata")}</strong>
-              <span>
-                {tr(
-                  kind === "expense"
-                    ? "Acquisti, bollette e uscite"
-                    : "Stipendio, rimborsi e incassi",
-                )}
-              </span>
-            </span>
-            <span className="et-kind-row__go" aria-hidden="true">
-              {selected ? (
-                <Check size={16} strokeWidth={3} />
-              ) : (
-                <ChevronRight size={17} strokeWidth={2.6} />
-              )}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-
   const hint =
-    step === 1 && categoryChoices.length > 0
+    step === 1 && categoryTiles.length > 0
       ? tr("Tocca una categoria per continuare")
-      : step === 2 && subcategoryChoices.length > 0
+      : step === 2 && subcategoryRows.length > 0
         ? tr("Tocca una sottocategoria per continuare")
         : null;
 
@@ -736,7 +699,12 @@ export default function EntryModal({
       ) : (
         view === "form" && <h3 className="et-step-title">{stepTitle}</h3>
       )}
-      {step === 0 && kindRows}
+      {step === 0 &&
+        kindCards(chosenKind ? form.kind : null, (kind) => {
+          update({ kind });
+          setChosenKind(true);
+          move(1);
+        })}
       {step === 1 && (
         <ChoiceList
           title={tr("Categoria")}
@@ -744,7 +712,7 @@ export default function EntryModal({
           advance
           layout="tiles"
           searchPosition={fullScreen ? "bottom" : "top"}
-          choices={categoryChoices}
+          choices={categoryTiles}
           value={form.category}
           searchPlaceholder={tr("Cerca categoria…")}
           emptyText={tr("Crea prima una categoria dalla pagina Management.")}
@@ -762,9 +730,8 @@ export default function EntryModal({
           title={tr("Sottocategoria")}
           hideHeader
           advance
-          layout={fullScreen ? "list" : "tiles"}
           searchPosition={fullScreen ? "bottom" : "top"}
-          choices={subcategoryChoices}
+          choices={subcategoryRows}
           value={form.subcategory}
           searchPlaceholder={tr("Cerca sottocategoria…")}
           onChoose={(key) => {
@@ -824,7 +791,7 @@ export default function EntryModal({
           onSubmit={submit}
           noValidate
           aria-busy={busy}
-          className="ios-compose et-wizard"
+          className="ios-compose et-wizard et-sheet"
           data-step={view === "form" ? step : undefined}
         >
           {progress}

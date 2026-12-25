@@ -1,19 +1,23 @@
 import { type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, FolderPlus, Layers3, Plus, Shapes, Trash2 } from "lucide-react";
+import { ChevronRight, FolderPlus, Plus, Shapes, Trash2 } from "lucide-react";
 import Header from "../components/Header.component";
 import FloatingButton from "../components/FloatingButton.component";
 import EmptyState from "../components/EmptyState.component";
+import Initial from "../components/Initial.component";
 import { CategoriesSkeleton } from "../components/Skeletons.component";
 import { tr } from "../i18n";
 import type { Category, Subcategory } from "../types";
 import "../styles/v2/Analytics.styles.css";
 import "../styles/v2/Expenses.styles.css";
+import "../styles/EntryWizard.styles.css";
+import "../styles/Categories.styles.css";
 
 /**
- * Categories and their subcategories, as iOS inset groups (one per category):
- * the group title edits the category, every row a subcategory, the last row
- * adds one. Laid out like the Alice & Kevin categories page.
+ * Categories and their subcategories, with the look of the new movement: one
+ * card per category (its colour as a faint wash, the solid icon, name, count
+ * and "Edit"), then its subcategories as grouped rows with their initial; the
+ * last row adds one.
  */
 export default function ManagementPage({
   categories,
@@ -67,28 +71,28 @@ export default function ManagementPage({
               return (
                 <section
                   key={category._id}
-                  className="ios-group et-category-card"
+                  className="et-category-card"
                   style={color}
                   aria-label={tr("Sottocategorie di {{name}}", { name: category.name })}
                 >
-                  <div className="ios-group__head et-category-card__head">
+                  <div className="et-category-card__head">
                     <span className="et-category-card__badge" aria-hidden="true">
                       <Shapes />
                     </span>
-                    <h2 className="ios-group__title">{category.name}</h2>
-                    <span className="et-category-card__count">
-                      {tr("{{count}} sottocategorie", { count: items.length })}
+                    <span className="et-category-card__copy">
+                      <h2>{category.name}</h2>
+                      <span>{tr("{{count}} sottocategorie", { count: items.length })}</span>
                     </span>
                     <button
                       type="button"
-                      className="ios-group__action"
+                      className="et-category-card__edit"
                       aria-label={tr("Modifica {{name}}", { name: category.name })}
                       onClick={() => onEditCategory(category)}
                     >
                       {tr("Modifica")}
                     </button>
                   </div>
-                  <div className="ios-group__card ios-category-list" role="list">
+                  <div className="et-category-card__list" role="list">
                     {items.map((item) => (
                       <div key={item._id} className="ios-category" role="listitem">
                         <button
@@ -97,8 +101,8 @@ export default function ManagementPage({
                           aria-label={tr("Modifica {{name}}", { name: item.name })}
                           onClick={() => onEditSubcategory(item, category)}
                         >
-                          <span className="ios-cell__icon" style={color}>
-                            <Layers3 aria-hidden="true" />
+                          <span className="ios-cell__icon" aria-hidden="true">
+                            <Initial name={item.name} />
                           </span>
                           <span className="ios-cell__label">{item.name}</span>
                           <span className="ios-cell__value">
@@ -126,16 +130,13 @@ export default function ManagementPage({
                       className="ios-cell ios-cell--action"
                       onClick={() => onCreateSubcategory(category)}
                     >
-                      <span className="ios-cell__icon" style={color}>
+                      <span className="ios-cell__icon">
                         <Plus aria-hidden="true" />
                       </span>
                       <span className="ios-cell__label">{tr("Nuova sottocategoria")}</span>
                       <span />
                     </button>
                   </div>
-                  <p className="ios-group__footer et-category-card__footer">
-                    {tr("{{count}} sottocategorie", { count: items.length })}
-                  </p>
                 </section>
               );
             })}
