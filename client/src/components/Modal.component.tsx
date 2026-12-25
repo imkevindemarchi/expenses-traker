@@ -31,6 +31,9 @@ interface IProps extends PropsWithChildren {
   isOpen: boolean;
   title: string;
   description?: string;
+  /** Optional control centred in the header; on phones it takes the place of the title.
+   *  For sheets rendered only while open: it is not kept during the exit of `isOpen`. */
+  headerContent?: ReactNode;
   /** Optional actions. Omit for dialogs whose content triggers the action directly. */
   footer?: ReactNode;
   isClosable?: boolean;
@@ -59,6 +62,7 @@ const Modal: FC<IProps> = ({
   isOpen,
   title,
   description,
+  headerContent,
   footer,
   children,
   isClosable = true,
@@ -311,8 +315,14 @@ const Modal: FC<IProps> = ({
             onPointerUp={handleHeaderPointerEnd}
             onPointerCancel={handleHeaderPointerEnd}
           >
-            <div className="flex items-start justify-between gap-4 sm:gap-5">
-              <div className="min-w-0 flex-1">
+            <div
+              className={
+                headerContent
+                  ? "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4"
+                  : "flex items-start justify-between gap-4 sm:gap-5"
+              }
+            >
+              <div className={headerContent ? "min-w-0 max-sm:sr-only" : "min-w-0 flex-1"}>
                 <h2
                   id={titleId}
                   className="modal-title wrap-break-word text-xl leading-7 font-semibold tracking-tight sm:text-2xl sm:leading-8"
@@ -330,8 +340,11 @@ const Modal: FC<IProps> = ({
                 )}
               </div>
 
+              {headerContent && <div className="col-start-2 row-start-1">{headerContent}</div>}
+
               <IconButton
                 type="button"
+                className={headerContent ? "col-start-3 row-start-1 justify-self-end" : undefined}
                 onClick={onClose}
                 disabled={!isClosable}
                 aria-label={t("modal.close")}

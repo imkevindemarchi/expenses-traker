@@ -13,18 +13,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import {
-  ArrowDownLeft,
-  ArrowDownUp,
-  ArrowUpRight,
-  Banknote,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Save,
-  Shapes,
-  X,
-} from "lucide-react";
+import { Banknote, Check, ChevronLeft, ChevronRight, Save, Shapes, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { tr, locale } from "../i18n";
 import { lockPageScroll } from "../utils/scroll-lock.util";
@@ -63,8 +52,9 @@ const toDateKey = (date: Date | null) =>
 
 /**
  * New / edit movement, as an Alice & Kevin compose sheet: a new movement is
- * a short flow (type → category → subcategory → amount), an existing one a
- * grouped form whose rows open their choices inside the same sheet.
+ * a short flow (amount → category → subcategory), an existing one a grouped
+ * form whose rows open their choices inside the same sheet. Expense or income
+ * is a switch in the top bar, always at hand.
  */
 export default function EntryModal({
   initial,
@@ -144,25 +134,33 @@ export default function EntryModal({
     };
   }, [form.amount, form.currency, form.date, currency, foreign, quoteKey, quoteAttempt]);
 
-  // New movement: 0 type · 1 category · 2 subcategory · 3 amount and date.
+  // New movement: 0 amount and date · 1 category · 2 subcategory.
   const [step, setStep] = useState(0);
-  const [chosenKind, setChosenKind] = useState(editing);
   // Choices open inside the sheet ("form" = the grouped form itself).
   const [view, setView] = useState<TView>("form");
   const [error, setError] = useState("");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  // New movement: the amount gets the focus on its step once the sheet is in
-  // place, without the browser scrolling the page under it.
+  // New movement: the amount gets the focus as soon as its step is there (in
+  // the same tap that opens it, or iOS keeps the keyboard closed), without the
+  // browser scrolling the page under it.
   const amountRef = useRef<HTMLInputElement>(null);
-  const amountStep = !editing && step === 3 && view === "form";
+  const amountStep = !editing && step === 0 && view === "form";
+  // Read before the amount takes the focus, to give it back on close.
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
   useLayoutEffect(() => {
     if (amountStep) amountRef.current?.focus({ preventScroll: true });
   }, [amountStep]);
+  useEffect(
+    () => () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    },
+    [opener],
+  );
 
   // New movement on phones: a full-screen session like the guided workout of
   // Gym Traker. On larger screens it stays a sheet (Modal). The session locks
   // the page and keeps the focus inside while open; the keyboard slides over
-  // it, so "Save" stays at the bottom of the screen.
+  // it, except on the amount, where "Continue" rests right above the keys.
   const liveRef = useRef<HTMLDivElement>(null);
   const liveTitleId = useId();
   const [fullScreen, setFullScreen] = useState(
@@ -179,13 +177,26 @@ export default function EntryModal({
     if (editing || !fullScreen) return;
     const live = liveRef.current;
     const unlock = lockPageScroll();
-    const previousFocus = document.activeElement as HTMLElement | null;
     if (live && !live.contains(document.activeElement)) live.focus({ preventScroll: true });
-    return () => {
-      unlock();
-      previousFocus?.focus?.({ preventScroll: true });
-    };
+    return unlock;
   }, [editing, fullScreen]);
+  useEffect(() => {
+    const live = liveRef.current;
+    const viewport = window.visualViewport;
+    if (!live || !viewport || !fullScreen || !amountStep) return;
+    const measure = () => {
+      const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+      live.style.setProperty("--et-keyboard", `${covered > 100 ? Math.round(covered) : 0}px`);
+    };
+    measure();
+    viewport.addEventListener("resize", measure);
+    viewport.addEventListener("scroll", measure);
+    return () => {
+      viewport.removeEventListener("resize", measure);
+      viewport.removeEventListener("scroll", measure);
+      live.style.removeProperty("--et-keyboard");
+    };
+  }, [fullScreen, amountStep]);
   const update = (patch: Partial<EntryForm>) => {
     setForm((value) => ({ ...value, ...patch }));
     setError("");
@@ -194,6 +205,8 @@ export default function EntryModal({
     setStep(next);
     setView("form");
     setError("");
+    // The field left behind goes away: keep the focus (Escape, Tab) in the session.
+    if (next > 0) liveRef.current?.focus({ preventScroll: true });
   };
 
   const selectedCategory = categories.find((item) => item._id === form.category);
@@ -210,7 +223,9 @@ export default function EntryModal({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    if (!editing && step < 3) return;
+    if (!editing && step === 1) return;
+    // "Search" on the keyboard must not save the movement.
+    if (document.activeElement?.matches('input[type="search"]')) return;
     if (!conversionReady) return;
     const amount = Number(form.amount.replace(",", "."));
     if (
@@ -219,6 +234,7 @@ export default function EntryModal({
       amount <= 0 ||
       amount > 1000000
     ) {
+      if (!editing) move(0);
       setError("Inserisci un importo tra 0,01 e 1.000.000, con massimo due decimali.");
       return;
     }
@@ -227,7 +243,12 @@ export default function EntryModal({
       !Number.isFinite(Date.parse(form.date + "T12:00:00Z")) ||
       new Date(form.date + "T12:00:00Z").toISOString().slice(0, 10) !== form.date
     ) {
+      if (!editing) move(0);
       setError("Data non valida.");
+      return;
+    }
+    if (!editing && step === 0) {
+      move(1);
       return;
     }
     if (
@@ -441,51 +462,29 @@ export default function EntryModal({
     </>
   );
 
-  /** Expense or income: two cards side by side (new movement and edit). */
-  const kindCards = (
-    picked: EntryForm["kind"] | null,
-    onPick: (kind: EntryForm["kind"]) => void,
-  ) => (
-    <div className="et-kind-rows" role="group" aria-label={tr("Tipo")}>
-      {(["expense", "income"] as const).map((kind) => {
-        const selected = picked === kind;
-        return (
-          <button
-            type="button"
-            key={kind}
-            className="et-kind-row"
-            style={{ "--kind-color": KIND_COLOR[kind] } as CSSProperties}
-            aria-pressed={selected}
-            disabled={busy}
-            onClick={() => onPick(kind)}
-          >
-            <span className="et-kind-row__icon" aria-hidden="true">
-              {kind === "expense" ? (
-                <ArrowUpRight size={28} strokeWidth={2.4} />
-              ) : (
-                <ArrowDownLeft size={28} strokeWidth={2.4} />
-              )}
-            </span>
-            <span className="et-kind-row__copy">
-              <strong>{tr(kind === "expense" ? "Spesa" : "Entrata")}</strong>
-              <span>
-                {tr(
-                  kind === "expense"
-                    ? "Acquisti, bollette e uscite"
-                    : "Stipendio, rimborsi e incassi",
-                )}
-              </span>
-            </span>
-            <span className="et-kind-row__go" aria-hidden="true">
-              {selected ? (
-                <Check size={16} strokeWidth={3} />
-              ) : (
-                <ChevronRight size={17} strokeWidth={2.6} />
-              )}
-            </span>
-          </button>
-        );
-      })}
+  /** Expense or income: the glass switch of the top bar (new movement and edit). */
+  const kindSwitch = (
+    <div
+      className="et-kind-switch"
+      role="group"
+      aria-label={tr("Tipo")}
+      data-kind={form.kind}
+      style={kindStyle}
+    >
+      <span className="et-kind-switch__thumb" aria-hidden="true" />
+      {(["expense", "income"] as const).map((kind) => (
+        <button
+          type="button"
+          key={kind}
+          aria-pressed={form.kind === kind}
+          disabled={busy}
+          // The amount keeps the focus, so the keyboard stays open.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => update({ kind })}
+        >
+          {tr(kind === "expense" ? "Spesa" : "Entrata")}
+        </button>
+      ))}
     </div>
   );
 
@@ -500,6 +499,7 @@ export default function EntryModal({
       <Modal
         isOpen
         title={tr(form.kind === "expense" ? "Modifica spesa" : "Modifica entrata")}
+        headerContent={kindSwitch}
         maxWidth="lg"
         isClosable={!busy}
         closeOnBackdropClick={!busy}
@@ -540,7 +540,6 @@ export default function EntryModal({
             choiceView
           ) : (
             <>
-              {kindCards(form.kind, (kind) => update({ kind }))}
               {amountField}
               <div className="ios-compose__group">
                 <p className="ios-compose__header">{tr("Categoria")}</p>
@@ -586,21 +585,19 @@ export default function EntryModal({
       </Modal>
     );
 
-  const steps = ["Tipo", "Categoria", "Sottocategoria", "Importo"].map((label) => tr(label));
+  const steps = ["Importo", "Categoria", "Sottocategoria"].map((label) => tr(label));
   const expense = form.kind === "expense";
   // Guided steps: each one asks a single question in a large title.
   const stepTitle = [
-    tr("Che movimento vuoi registrare?"),
+    tr(expense ? "Quanto hai speso?" : "Quanto hai incassato?"),
     tr(expense ? "Su cosa hai speso?" : "Da dove arriva l'entrata?"),
     tr("Scegli la sottocategoria"),
-    tr(expense ? "Quanto hai speso?" : "Quanto hai incassato?"),
   ][step];
-  const heading =
-    step === 0 ? tr("Nuovo movimento") : tr(expense ? "Nuova spesa" : "Nuova entrata");
-  const stepCount =
-    step === 0
-      ? undefined
-      : tr("Passo {{current}} di {{total}}", { current: step + 1, total: steps.length });
+  const heading = tr(expense ? "Nuova spesa" : "Nuova entrata");
+  const stepCount = tr("Passo {{current}} di {{total}}", {
+    current: step + 1,
+    total: steps.length,
+  });
   const goBack = () => (view !== "form" ? setView("form") : move(step - 1));
   const canGoBack = step > 0 || view !== "form";
 
@@ -614,14 +611,8 @@ export default function EntryModal({
         disabled={busy}
         onClick={() => move(0)}
       >
-        <span className="et-trail__icon" aria-hidden="true">
-          {expense ? (
-            <ArrowUpRight size={13} strokeWidth={2.6} />
-          ) : (
-            <ArrowDownLeft size={13} strokeWidth={2.6} />
-          )}
-        </span>
-        {tr(expense ? "Spesa" : "Entrata")}
+        <span className="et-trail__dot" aria-hidden="true" />
+        {form.amount} {CURRENCY_SYMBOLS[form.currency] ?? form.currency}
       </button>
       {step > 1 && selectedCategory && (
         <button
@@ -635,23 +626,11 @@ export default function EntryModal({
           {selectedCategory.name}
         </button>
       )}
-      {step > 2 && selectedSubcategory && (
-        <button
-          type="button"
-          className="et-trail__chip"
-          style={{ "--chip-color": selectedCategory?.color } as CSSProperties}
-          disabled={busy}
-          onClick={() => move(2)}
-        >
-          <Initial name={selectedSubcategory.name} className="et-trail__glyph" />
-          {selectedSubcategory.name}
-        </button>
-      )}
-      {step < 3 && <span className="et-trail__next">{steps[step]}</span>}
+      <span className="et-trail__next">{steps[step]}</span>
     </div>
   );
 
-  const progress = step > 0 && (
+  const progress = (
     <div className="et-wizard__progress">
       <div
         className="ios-compose__steps et-step-dots"
@@ -674,37 +653,31 @@ export default function EntryModal({
           />
         ))}
       </div>
-      {trail}
+      {step > 0 && trail}
     </div>
   );
 
   const hint =
     step === 1 && categoryTiles.length > 0
       ? tr("Tocca una categoria per continuare")
-      : step === 2 && subcategoryRows.length > 0
+      : step === 2 && !form.subcategory && subcategoryRows.length > 0
         ? tr("Tocca una sottocategoria per continuare")
         : null;
 
   /** The content of the current step, shared by the full screen and the sheet. */
   const stepBody = (
     <>
-      {step === 0 ? (
-        <div className="et-kind-hero">
-          <span className="et-kind-hero__glyph" aria-hidden="true">
-            <ArrowDownUp size={34} strokeWidth={2.2} />
-          </span>
-          <h3 className="et-step-title">{stepTitle}</h3>
-          <p>{tr("Ogni movimento, al posto giusto.")}</p>
-        </div>
-      ) : (
-        view === "form" && <h3 className="et-step-title">{stepTitle}</h3>
-      )}
+      {/* The amount speaks for itself: its question is only read aloud. */}
+      {view === "form" && <h3 className={step === 0 ? "sr-only" : "et-step-title"}>{stepTitle}</h3>}
       {step === 0 &&
-        kindCards(chosenKind ? form.kind : null, (kind) => {
-          update({ kind });
-          setChosenKind(true);
-          move(1);
-        })}
+        (view !== "form" ? (
+          choiceView
+        ) : (
+          <>
+            {amountField}
+            {detailsGroup}
+          </>
+        ))}
       {step === 1 && (
         <ChoiceList
           title={tr("Categoria")}
@@ -729,31 +702,20 @@ export default function EntryModal({
         <ChoiceList
           title={tr("Sottocategoria")}
           hideHeader
-          advance
           searchPosition={fullScreen ? "bottom" : "top"}
           choices={subcategoryRows}
           value={form.subcategory}
           searchPlaceholder={tr("Cerca sottocategoria…")}
-          onChoose={(key) => {
-            update({ subcategory: key });
-            move(3);
-          }}
+          onChoose={(key) => update({ subcategory: key })}
         />
       )}
-      {step === 3 &&
-        (view !== "form" ? (
-          choiceView
-        ) : (
-          <>
-            {amountField}
-            {detailsGroup}
-          </>
-        ))}
       {errorNote}
     </>
   );
   const saveLabel = tr(busy ? "Salvataggio…" : expense ? "Salva spesa" : "Salva entrata");
-  const saving = step === 3 && view === "form";
+  const saving = step === 2;
+  // A foreign amount goes on once its conversion is known.
+  const canContinue = !busy && (conversionReady || !AMOUNT_PATTERN.test(form.amount));
 
   // Tablets and desktop: the guided steps inside the sheet.
   if (!fullScreen)
@@ -762,6 +724,7 @@ export default function EntryModal({
         isOpen
         title={heading}
         description={stepCount}
+        headerContent={kindSwitch}
         maxWidth="lg"
         isClosable={!busy}
         onClose={onClose}
@@ -775,6 +738,12 @@ export default function EntryModal({
             ) : (
               <Button variant="secondary" disabled={busy} onClick={onClose}>
                 {tr("Annulla")}
+              </Button>
+            )}
+            {amountStep && (
+              <Button type="submit" form="entry-wizard" disabled={!canContinue}>
+                <span>{tr("Continua")}</span>
+                <ChevronRight size={17} strokeWidth={2.4} />
               </Button>
             )}
             {saving && (
@@ -803,7 +772,7 @@ export default function EntryModal({
 
   // The session takes the colour of the kind being recorded (expense or
   // income) and keeps it through every step, whatever category is chosen.
-  const accent = step === 0 ? undefined : KIND_COLOR[form.kind];
+  const accent = KIND_COLOR[form.kind];
   const onLiveKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape" && !busy) {
       event.stopPropagation();
@@ -832,6 +801,18 @@ export default function EntryModal({
     }
   };
 
+  // On the left at first; it gives its place to "Back" from the second step on.
+  const closeButton = (
+    <IconButton
+      className="et-live__bar-button"
+      ariaLabel={tr("Chiudi")}
+      disabled={busy}
+      onClick={onClose}
+    >
+      <X size={19} strokeWidth={2.4} />
+    </IconButton>
+  );
+
   return createPortal(
     <div
       ref={liveRef}
@@ -855,40 +836,31 @@ export default function EntryModal({
               <ChevronLeft size={20} strokeWidth={2.4} />
             </IconButton>
           ) : (
-            <span aria-hidden="true" />
+            closeButton
           )}
-          <div className="et-live__heading">
-            <div className="et-live__title">
-              <h2 id={liveTitleId}>{heading}</h2>
-              {step > 0 && (
-                <span
-                  className="et-live__dots"
-                  role="progressbar"
-                  aria-label={tr("Passaggi del movimento")}
-                  aria-valuemin={1}
-                  aria-valuemax={steps.length}
-                  aria-valuenow={step + 1}
-                  aria-valuetext={stepCount}
-                >
-                  {steps.map((label, index) => (
-                    <span
-                      key={label}
-                      data-state={index < step ? "done" : index === step ? "current" : undefined}
-                    />
-                  ))}
-                </span>
-              )}
-            </div>
-          </div>
-          <IconButton
-            className="et-live__bar-button"
-            ariaLabel={tr("Chiudi")}
-            disabled={busy}
-            onClick={onClose}
-          >
-            <X size={19} strokeWidth={2.4} />
-          </IconButton>
+          <h2 id={liveTitleId} className="sr-only">
+            {heading}
+          </h2>
+          {kindSwitch}
+          {canGoBack && closeButton}
         </header>
+
+        <span
+          className="et-live__dots"
+          role="progressbar"
+          aria-label={tr("Passaggi del movimento")}
+          aria-valuemin={1}
+          aria-valuemax={steps.length}
+          aria-valuenow={step + 1}
+          aria-valuetext={stepCount}
+        >
+          {steps.map((label, index) => (
+            <span
+              key={label}
+              data-state={index < step ? "done" : index === step ? "current" : undefined}
+            />
+          ))}
+        </span>
 
         {step > 0 && trail}
 
@@ -909,8 +881,19 @@ export default function EntryModal({
               <Check size={21} strokeWidth={2.8} aria-hidden="true" />
               <span>{saveLabel}</span>
             </button>
+          ) : amountStep ? (
+            <button
+              type="submit"
+              form="entry-wizard"
+              className="et-live__save"
+              // The keyboard closes with the step, not before the tap lands.
+              onMouseDown={(event) => event.preventDefault()}
+              disabled={!canContinue}
+            >
+              <span>{tr("Continua")}</span>
+            </button>
           ) : view !== "form" ? (
-            // A list opened from the last step (currency, category…): a clear
+            // A list opened from the amount step (the currency): a clear
             // way back to the amount, in the thumb zone.
             <button
               type="button"

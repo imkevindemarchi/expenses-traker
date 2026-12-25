@@ -1,5 +1,5 @@
 // QA preview of the "new movement" sheet with fake categories (no sign-in).
-// Open /tests/entry-preview.html on the dev server.
+// Open /tests/entry-preview.html on the dev server (?edit=1: edit of an income).
 import { createRoot } from "react-dom/client";
 import "../src/styles/NavigationFeedback.styles.css";
 import "../src/styles/StandaloneSettings.styles.css";
@@ -39,21 +39,24 @@ const subcategories = [
   ["s3", "Supermercato", "c2"],
 ].map(([_id, name, category]) => ({ _id, name, category }));
 
+const editing = new URLSearchParams(location.search).has("edit");
+
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider>
     <EntryModal
       initial={{
-        kind: "expense",
-        category: "",
-        subcategory: "",
-        amount: "",
+        kind: editing ? "income" : "expense",
+        category: editing ? "c1" : "",
+        subcategory: editing ? "s1" : "",
+        amount: editing ? "1850.00" : "",
         date: new Date().toISOString().slice(0, 10),
       }}
-      editing={false}
+      editing={editing}
       categories={categories}
       subcategories={subcategories}
       busy={false}
       onClose={() => {}}
+      onDelete={editing ? () => console.log("delete") : undefined}
       onSave={async (form) => console.log("save", form)}
     />
   </ThemeProvider>,
