@@ -29,7 +29,7 @@
   /* Floating chrome */
   --fs-bar-top: calc(var(--app-safe-top, 0px) + 10px);
   --fs-bar: 44px;
-  /* Day headers stop right under the floating bar. */
+  /* Wide screens: day headers stop right under the floating bar. */
   --fs-sticky-top: calc(var(--fs-bar-top) + var(--fs-bar) + 8px);
 }
 :root,
@@ -527,14 +527,11 @@ button.fs-row:active {
   background: var(--fs-color, var(--lg-label-3));
 }
 
-/* ---------- Days: the header stays under the floating bar while its rows scroll ---------- */
+/* ---------- Days ---------- */
 .fs-day + .fs-day {
   margin-top: 14px;
 }
 .fs-day__title {
-  position: sticky;
-  top: var(--fs-sticky-top);
-  z-index: 56;
   width: fit-content;
   margin: 0;
   padding: 6px 0 4px;
@@ -546,53 +543,68 @@ button.fs-row:active {
   text-transform: uppercase;
   pointer-events: none;
 }
-/* Scroll edge: the rows dissolve before they reach the day and the bar. */
-html .app-layout:has(.fs-page)::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  right: 0;
-  left: var(--desk-content-left, 0px);
-  z-index: 55;
-  height: calc(var(--fs-sticky-top) + 6px);
-  background: linear-gradient(
-    180deg,
-    var(--lg-bg) 0%,
-    color-mix(in srgb, var(--lg-bg) 82%, transparent) 70%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 260ms ease;
-}
-/* With a day pinned, the edge stays solid down to the end of its text. */
-html .app-layout:has(.fs-day)::before {
-  height: calc(var(--fs-sticky-top) + 44px);
-  background: var(--lg-bg);
-  /* Opaque: a blur behind it is never seen, only paid for at every frame. */
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent 100%);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent 100%);
-}
-html[data-scrolled] .app-layout:has(.fs-page)::before,
-html[data-scrolled] .fs-days__edge {
-  opacity: 1;
-}
-/* The day pushed out by the next one fades too, behind the bar. */
+/* Phones: no band behind the floating buttons, as in Alice & Kevin. The content
+   scrolls in view under the glass, with the soft edge of v2/System alone, and
+   the days scroll away with their rows. */
 .fs-days__edge {
-  position: fixed;
-  top: 0;
-  right: 0;
-  left: var(--desk-content-left, 0px);
-  z-index: 57;
-  height: var(--fs-sticky-top);
-  background: linear-gradient(180deg, var(--lg-bg) 72%, transparent 100%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 260ms ease;
+  display: none;
+}
+@media (min-width: 768px) {
+  /* The day stays under the floating bar while its rows scroll. */
+  .fs-day__title {
+    position: sticky;
+    top: var(--fs-sticky-top);
+    z-index: 56;
+  }
+  /* Scroll edge: the rows dissolve before they reach the day and the bar. */
+  html .app-layout:has(.fs-page)::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: var(--desk-content-left, 0px);
+    z-index: 55;
+    height: calc(var(--fs-sticky-top) + 6px);
+    background: linear-gradient(
+      180deg,
+      var(--lg-bg) 0%,
+      color-mix(in srgb, var(--lg-bg) 82%, transparent) 70%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+  }
+  /* With a day pinned, the edge stays solid down to the end of its text. */
+  html .app-layout:has(.fs-day)::before {
+    height: calc(var(--fs-sticky-top) + 44px);
+    background: var(--lg-bg);
+    /* Opaque: a blur behind it is never seen, only paid for at every frame. */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent 100%);
+  }
+  html[data-scrolled] .app-layout:has(.fs-page)::before,
+  html[data-scrolled] .fs-days__edge {
+    opacity: 1;
+  }
+  /* The day pushed out by the next one fades too, behind the bar. */
+  .fs-days__edge {
+    display: block;
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: var(--desk-content-left, 0px);
+    z-index: 57;
+    height: var(--fs-sticky-top);
+    background: linear-gradient(180deg, var(--lg-bg) 72%, transparent 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+  }
 }
 
 /* ---------- Charts: straight on the page ---------- */
