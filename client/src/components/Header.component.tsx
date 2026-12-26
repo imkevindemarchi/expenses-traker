@@ -345,7 +345,7 @@ const Header: FC<IProps> = ({
                   </div>
                 )}
 
-                {/* Phones: sort and filter buttons sit beside the search field (FilterFloatingMenu). */}
+                {/* Phones: sort and filter buttons sit beside the search field (DockFilterButton). */}
                 {hasSearchInput && <div className="lg-search-accessories" />}
 
                 {hasActionButton && (
@@ -361,7 +361,7 @@ const Header: FC<IProps> = ({
           </div>
         )}
 
-        {/* Filters on this page render here as a row of chips (see FilterFloatingMenu). */}
+        {/* Filters on this page render here as a row of chips (see DockFilterButton). */}
         {!hasRecordContent && <div className="lg-filter-rail-slot" />}
       </div>
     </div>

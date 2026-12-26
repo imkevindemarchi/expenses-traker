@@ -1,18 +1,10 @@
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowDownLeft,
-  ArrowLeftRight,
-  ArrowUpRight,
-  ListFilter,
-  Plus,
-  RotateCcw,
-  X,
-} from "lucide-react";
+import { ListFilter, Plus, RotateCcw, X } from "lucide-react";
 import Header from "../components/Header.component";
 import FloatingButton from "../components/FloatingButton.component";
-import FilterFloatingMenu from "../components/FilterFloatingMenu.component";
 import DockFilterButton from "../components/DockFilterButton.component";
+import KindTabs, { type TKindFilter } from "../components/KindTabs.component";
 import PeriodPicker from "../components/PeriodPicker.component";
 import Pagination from "../components/Pagination.component";
 import EntryList from "../components/EntryList.component";
@@ -21,12 +13,9 @@ import { Shape } from "../components/LoadingShapes.component";
 import MoneyFigure from "../components/MoneyFigure.component";
 import useLayoutMemory from "../hooks/useLayoutMemory.hook";
 import { tr } from "../i18n";
-import type { Category, Entry, Subcategory, Summary, TSelectOption } from "../types";
+import type { Category, Entry, Subcategory, Summary } from "../types";
 import "../styles/v2/Analytics.styles.css";
 import "../styles/v2/Expenses.styles.css";
-
-type TKindFilter = "all" | "expense" | "income";
-const KIND_COLORS = { expense: "#ff453a", income: "#30d158" } as const;
 
 /** Movements by day, full width; search and filters float at the bottom. */
 export default function EntriesPage({
@@ -89,35 +78,19 @@ export default function EntriesPage({
   onCreateEntry: () => void;
 }) {
   useTranslation();
-  const [kindMenuOpen, setKindMenuOpen] = useState(false);
   useLayoutMemory("entries", !loading, { entries });
   const kindValue: TKindFilter = kind === "income" || kind === "expense" ? kind : "all";
   const income = kindValue === "income";
   const expense = kindValue === "expense";
   const amount = income ? summary.income : expense ? summary.expense : summary.balance;
 
-  const kindOptions: TSelectOption<TKindFilter>[] = [
-    { value: "all", label: tr("Tutti"), icon: <ArrowLeftRight size={17} strokeWidth={2} /> },
-    {
-      value: "expense",
-      label: tr("Spese"),
-      icon: <ArrowUpRight size={17} strokeWidth={2} />,
-      color: KIND_COLORS.expense,
-    },
-    {
-      value: "income",
-      label: tr("Entrate"),
-      icon: <ArrowDownLeft size={17} strokeWidth={2} />,
-      color: KIND_COLORS.income,
-    },
-  ];
   const activeFilters = [
     { value: category, label: categories.get(category)?.name, clear: onClearCategory },
     { value: subcategory, label: subcategories.get(subcategory)?.name, clear: onClearSubcategory },
   ].filter((item) => item.value);
 
   return (
-    <main className="analytics-page ios-analytics fs-page" data-filter-kind={kindValue}>
+    <main className="analytics-page ios-analytics fs-page">
       <div className="analytics-content mx-auto flex w-full flex-col">
         <Header
           title={tr("I tuoi movimenti")}
@@ -127,6 +100,8 @@ export default function EntriesPage({
         />
 
         <PeriodPicker value={month} onChange={onMonthChange} inline />
+
+        <KindTabs value={kindValue} onChange={(next) => onKindChange(next === "all" ? "" : next)} />
 
         {activeFilters.length > 0 && (
           <div className="ios-hero__pills" aria-label={tr("Filtri attivi")}>
@@ -208,21 +183,6 @@ export default function EntriesPage({
       </div>
 
       <div className="mobile-floating-actions fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 max-[359px]:gap-2">
-        <FilterFloatingMenu<TKindFilter>
-          alwaysVisibleOnMobile
-          ariaLabel={tr("Tipo")}
-          icon={<ArrowLeftRight size={26} strokeWidth={2} />}
-          menuIcon={<ArrowLeftRight size={17} strokeWidth={2.2} />}
-          railResetValue="all"
-          value={kindValue}
-          options={kindOptions}
-          isOpen={kindMenuOpen}
-          onToggle={() => setKindMenuOpen((previous) => !previous)}
-          onChange={(next) => {
-            onKindChange(next === "all" ? "" : next);
-            setKindMenuOpen(false);
-          }}
-        />
         <DockFilterButton
           ariaLabel={tr("Filtri")}
           icon={<ListFilter size={26} strokeWidth={2} />}

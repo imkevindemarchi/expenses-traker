@@ -72,13 +72,15 @@ const answer = (path: string): unknown => {
   const route = url.pathname.replace(/^\/api/, "");
   if (route === "/auth/me") return { user };
   if (route === "/categories") return { categories, subcategories };
+  const kind = url.searchParams.get("kind");
+  const list = kind ? entries.filter((entry) => entry.kind === kind) : entries;
   if (route === "/entries")
     return {
-      entries: entries.slice(0, Number(url.searchParams.get("limit") ?? 20)),
-      total: entries.length,
+      entries: list.slice(0, Number(url.searchParams.get("limit") ?? 20)),
+      total: list.length,
       totalPages: 1,
     };
-  if (route === "/summary") return totals(entries);
+  if (route === "/summary") return totals(list);
   if (route === "/annual-summary")
     return {
       ...totals(entries),

@@ -1,12 +1,3 @@
-import type { ReactNode } from "react";
-export type TSelectOption<T extends string = string> = {
-  value: T;
-  label: string;
-  description?: string;
-  icon?: ReactNode;
-  /** Own colour of the option (e.g. expenses red, income green) instead of the tint. */
-  color?: string;
-};
 export type User = {
   id: string;
   name: string;

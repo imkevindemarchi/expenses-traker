@@ -237,28 +237,93 @@
   text-align: center;
 }
 
-/* ---------- Movements: the kind filter in effect (phones) ----------
-   The button fills with the colour of the kind instead of the app green, on
-   which the green "income" arrows disappeared; deep enough for white icons. */
-[data-filter-kind="income"] {
-  --filter-fill: color-mix(in srgb, #30d158 66%, #000);
+/* ---------- Movements: kind tabs, icon and name with a sliding underline (no glass) ----------
+   The queues of "Da contattare" on Alice & Kevin; the active one in the colour of its kind. */
+.et-kinds {
+  --et-kind-color: var(--lg-tint);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 14px 0 0;
+  border-bottom: 0.5px solid var(--lg-separator);
 }
-[data-filter-kind="expense"] {
-  --filter-fill: color-mix(in srgb, #ff453a 86%, #000);
+.et-kinds[data-value="expense"] {
+  --et-kind-color: var(--fs-expense);
 }
-html
-  :is([data-filter-kind="income"], [data-filter-kind="expense"])
-  .lg-sort[data-kind="filter"]
-  .lg-chip--round.lg-chip--round[data-active] {
-  background-color: var(--filter-fill) !important;
-  background-image: none !important;
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--filter-fill) 28%, transparent),
-    0 8px 20px -8px var(--filter-fill),
-    inset 0 1px 0 rgb(255 255 255 / 35%) !important;
+.et-kinds[data-value="income"] {
+  --et-kind-color: var(--fs-income);
 }
-[data-filter-kind] .lg-sort[data-kind="filter"] [data-active] .lg-chip__icon {
-  color: #fff !important;
+.et-kind {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 4px 4px 8px;
+  color: var(--lg-label-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 220ms var(--lg-ease, ease);
+}
+.et-kind[aria-selected="true"] {
+  color: var(--lg-label);
+}
+.et-kind[aria-selected="true"] > svg {
+  color: var(--et-kind-color);
+}
+.et-kind:focus-visible {
+  outline: 2px solid var(--lg-tint);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.et-kind > svg {
+  flex-shrink: 0;
+}
+.et-kind__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 560px) {
+  .et-kind {
+    flex-direction: row;
+    gap: 10px;
+    min-height: 48px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+}
+/* The underline under the active tab, sliding between them. */
+.et-kinds__indicator {
+  position: absolute;
+  bottom: -0.5px;
+  left: 0;
+  width: calc(100% / 3);
+  height: 3px;
+  transform: translateX(calc(var(--kind-index, 0) * 100%));
+  transition: transform 340ms var(--lg-spring, ease);
+  pointer-events: none;
+}
+.et-kinds__indicator::after {
+  content: "";
+  position: absolute;
+  inset: 0 18%;
+  border-radius: 3px 3px 0 0;
+  background: var(--et-kind-color);
+  transition: background-color 220ms var(--lg-ease, ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .et-kind,
+  .et-kinds__indicator,
+  .et-kinds__indicator::after {
+    transition: none;
+  }
 }
 
 /* The filters sheet in effect (.lg-sort without a kind, every width): the same
@@ -275,20 +340,6 @@ html .lg-sort:not([data-kind]) > .lg-chip--round.lg-chip--round.lg-chip--round[d
 }
 html .lg-sort:not([data-kind]) > .lg-chip--round.lg-chip--round[data-active] .lg-chip__icon {
   color: #fff !important;
-}
-
-/* Wide screens: the chosen segment takes the colour of the kind (its icon was
-   white on the white lens). */
-html .lg-header .lg-filter-rail .lg-chip[data-selected="true"] .lg-chip__icon.lg-chip__icon {
-  color: var(--lg-tint) !important;
-}
-html
-  :is([data-filter-kind="income"], [data-filter-kind="expense"])
-  .lg-header
-  .lg-filter-rail
-  .lg-chip.lg-chip[data-selected="true"] {
-  background: color-mix(in srgb, var(--lg-tint) 20%, var(--lg-card)) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lg-tint) 55%, transparent) !important;
 }
 
 /* ---------- Settings: the monthly budget as the big figure ---------- */

@@ -29,7 +29,7 @@ Lavora come uno sviluppatore front-end/UI Apple che progetta con Liquid Glass (H
 - Nomi file: `Nome.component.tsx`, `Nome.page.tsx`, `useNome.hook.ts`, `nome.util.ts`, `Nome.styles.css`.
 - Ogni testo visibile passa da i18next, con la chiave sia in italiano sia in inglese: i test del client falliscono se ne manca una.
 - Stato con Context + Provider (niente Redux/Zustand). Riusa i componenti esistenti (Modal, Button, IconButton, Input, DatePicker, Popup, Skeletons, EmptyState) prima di crearne di nuovi.
-- Molti componenti, hook e stili sono copiati anche nelle altre due app (Modal, DatePicker, Header, Navbar, FilterFloatingMenu, LanguageSelector, AccountMenu, Pagination, useModalViewport, useToolbarInsets, glass-clarity.util, styles/v2). Se cambi uno di questi, chiedi se va riportato anche nelle altre app.
+- Molti componenti, hook e stili sono copiati anche nelle altre due app (Modal, DatePicker, Header, Navbar, LanguageSelector, AccountMenu, Pagination, useModalViewport, useToolbarInsets, glass-clarity.util, styles/v2). Se cambi uno di questi, chiedi se va riportato anche nelle altre app. FilterFloatingMenu è stato rimosso da ET (Movimenti usa le tab di KindTabs) e resta solo nelle altre app.
 - Prettier: 2 spazi, printWidth 100, doppi apici, trailing comma. Non committare né fare push senza che Kevin lo chieda.
 
 ## Prima di dire "fatto"

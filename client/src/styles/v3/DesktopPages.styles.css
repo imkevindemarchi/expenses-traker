@@ -73,9 +73,13 @@
     grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
     column-gap: 72px;
     align-items: start;
+    margin-top: 14px;
   }
   .fs-page .et-entries > * {
     grid-column: 2;
+  }
+  .fs-page .et-entries > .fs-days {
+    padding-top: 14px;
   }
   .fs-page .et-entries > .fs-hero {
     position: sticky;
@@ -110,12 +114,6 @@
     top: auto;
     width: fit-content;
     margin: -48px 0 0 auto;
-  }
-  .fs-page .et-entries {
-    margin-top: 14px;
-  }
-  .fs-page .et-entries > .fs-days {
-    padding-top: 14px;
   }
 }
 
